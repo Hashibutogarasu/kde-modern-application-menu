@@ -145,18 +145,23 @@ private Q_SLOTS:
         view.resize(1280, 800);
         view.show();
         QVERIFY(QTest::qWaitForWindowExposed(&view));
+        QMetaObject::invokeMethod(view.rootObject(), "resetState");
         view.rootObject()->setProperty("open", true);
         QTest::qWait(600);
 
         auto *appList = view.rootObject()->findChild<QObject *>(QStringLiteral("appList"));
         QVERIFY(appList != nullptr);
 
-        controller.requestSearchFocus();
+        for (int i = 0; i < 3; ++i) {
+            QTest::keyClick(&view, Qt::Key_Tab);
+        }
+        QVERIFY(!appList->property("listFocused").toBool());
+
         for (int i = 0; i < 15; ++i) {
             QTest::keyClick(&view, Qt::Key_Down);
+            QCOMPARE(appList->property("selectedIndex").toInt(), i);
+            QTRY_VERIFY(appList->property("currentItemVisible").toBool());
         }
-        const qreal lastBottom = 14 * 58 + 52;
-        QTRY_VERIFY(appList->property("scrollPosition").toReal() + appList->property("viewHeight").toReal() >= lastBottom);
     }
 
     void rightClickingAnAppLoadsTheKdeActions()

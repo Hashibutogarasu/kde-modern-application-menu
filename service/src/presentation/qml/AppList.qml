@@ -4,7 +4,7 @@
 import QtQuick
 import QtQuick.Controls
 
-Item {
+IUIComponent {
     id: root
 
     readonly property int itemHeight: 52
@@ -12,17 +12,29 @@ Item {
     readonly property int topRow: Math.max(0, Math.min(list.count - 1, Math.floor((list.contentY + list.topMargin) / (itemHeight + itemSpacing))))
 
     readonly property real maxScroll: Math.max(-list.topMargin, list.count * (itemHeight + itemSpacing) - itemSpacing + list.bottomMargin - list.height)
-    readonly property real scrollPosition: list.contentY
-    readonly property real viewHeight: list.height
+    readonly property bool listFocused: list.activeFocus
+    readonly property int selectedIndex: list.currentIndex
+    readonly property bool currentItemVisible: {
+        const item = list.itemAtIndex(list.currentIndex)
+        return item !== null && item.y >= list.contentY && item.y + item.height <= list.contentY + list.height
+    }
     property bool indexJump: false
     readonly property bool jumping: scrollAnimation.running && indexJump
 
     signal actionTriggered()
+    signal focusGained()
+
+    property bool engaged: false
 
     function reset() {
         scrollAnimation.stop()
-        list.currentIndex = -1
+        clearSelection()
         list.contentY = -list.topMargin
+    }
+
+    function clearSelection() {
+        list.currentIndex = -1
+        engaged = false
     }
 
     function moveSelection(step) {
@@ -30,27 +42,23 @@ Item {
             return
         }
         const start = list.currentIndex < 0 ? (step > 0 ? -1 : list.count) : list.currentIndex
-        list.currentIndex = Math.max(0, Math.min(list.count - 1, start + step))
-        revealCurrent()
+        const next = Math.max(0, Math.min(list.count - 1, start + step))
+        list.currentIndex = next
     }
 
     function revealCurrent() {
         if (list.currentIndex < 0) {
             return
         }
-        const step = itemHeight + itemSpacing
-        const itemTop = list.currentIndex * step
-        const itemBottom = itemTop + itemHeight
-        const minY = -list.topMargin
-        const current = scrollAnimation.running ? scrollAnimation.to : list.contentY
-        let target = current
-        if (itemTop - list.topMargin < current) {
-            target = itemTop - list.topMargin
-        } else if (itemBottom + list.bottomMargin > current + list.height) {
-            target = itemBottom + list.bottomMargin - list.height
-        }
-        target = Math.max(minY, Math.min(maxScroll, target))
-        if (target !== current) {
+        const shown = list.contentY
+        const wasRunning = scrollAnimation.running
+        const current = wasRunning ? scrollAnimation.to : shown
+        scrollAnimation.stop()
+        list.contentY = current
+        list.positionViewAtIndex(list.currentIndex, ListView.Contain)
+        const target = list.contentY
+        list.contentY = shown
+        if (target !== shown || wasRunning) {
             scrollTo(target, false)
         }
     }
@@ -115,6 +123,21 @@ Item {
         }
     }
 
+    SystemPalette {
+        id: systemPalette
+    }
+
+    Rectangle {
+        z: 1
+        anchors.fill: parent
+        anchors.leftMargin: 24
+        color: "transparent"
+        radius: 4
+        border.width: 2
+        border.color: systemPalette.highlight
+        visible: root.engaged
+    }
+
     ListView {
         id: list
 
@@ -131,6 +154,14 @@ Item {
         activeFocusOnTab: true
         keyNavigationEnabled: false
         highlightFollowsCurrentItem: false
+
+        onCurrentIndexChanged: Qt.callLater(root.revealCurrent)
+
+        onActiveFocusChanged: {
+            if (activeFocus) {
+                root.focusGained()
+            }
+        }
 
         Keys.onUpPressed: root.moveSelection(-1)
         Keys.onDownPressed: root.moveSelection(1)

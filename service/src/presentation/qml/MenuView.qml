@@ -111,8 +111,9 @@ Item {
                 id: header
 
                 Layout.fillWidth: true
-                onSelectionMoved: step => appList.moveSelection(step)
+                onKeyPressed: (event, textIsEmpty) => appList.handleKey(event, textIsEmpty)
                 onSelectionActivated: appList.activateSelection()
+                onSearchCancelled: panel.forceActiveFocus()
             }
 
             RowLayout {

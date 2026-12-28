@@ -7,6 +7,7 @@
 #include <QQmlContext>
 #include <QQuickItem>
 #include <QQuickView>
+#include <QSignalSpy>
 #include <QTest>
 
 using namespace modernappmenu;
@@ -162,6 +163,33 @@ private Q_SLOTS:
             QCOMPARE(appList->property("selectedIndex").toInt(), i);
             QTRY_VERIFY(appList->property("currentItemVisible").toBool());
         }
+    }
+
+    void escapeClearsTheSearchWithoutClosingTheDrawer()
+    {
+        ManySource source;
+        MemorySettings settings;
+        presentation::MenuController controller(source, settings);
+        controller.setPanelWidth(400);
+
+        QQuickView view;
+        view.rootContext()->setContextProperty(QStringLiteral("menu"), &controller);
+        view.setSource(QUrl::fromLocalFile(QStringLiteral(QML_DIR "/MenuView.qml")));
+        QVERIFY(view.status() == QQuickView::Ready);
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(1280, 800);
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        view.rootObject()->setProperty("open", true);
+        QTest::qWait(600);
+
+        QSignalSpy dismissed(view.rootObject(), SIGNAL(dismissed()));
+        controller.requestSearchFocus();
+        controller.setSearchText(QStringLiteral("app"));
+        QTest::qWait(100);
+        QTest::keyClick(&view, Qt::Key_Escape);
+        QTRY_COMPARE(controller.searchText(), QString());
+        QCOMPARE(dismissed.count(), 0);
     }
 
     void rightClickingAnAppLoadsTheKdeActions()

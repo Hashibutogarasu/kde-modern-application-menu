@@ -11,8 +11,9 @@ IUIComponent {
 
     readonly property bool searchActive: searchField.activeFocus
 
-    signal selectionMoved(int step)
+    signal keyPressed(var event, bool textIsEmpty)
     signal selectionActivated()
+    signal searchCancelled()
 
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
@@ -66,23 +67,17 @@ IUIComponent {
             id: searchField
 
             Layout.fillWidth: true
+            autoAccept: false
             onTextChanged: menu.searchText = text
             onAccepted: root.selectionActivated()
 
             Keys.onEscapePressed: event => {
                 text = ""
+                root.searchCancelled()
                 event.accepted = true
             }
 
-            Keys.onPressed: event => {
-                if (event.matches(StandardKey.MoveToNextLine)) {
-                    root.selectionMoved(1)
-                    event.accepted = true
-                } else if (event.matches(StandardKey.MoveToPreviousLine)) {
-                    root.selectionMoved(-1)
-                    event.accepted = true
-                }
-            }
+            Keys.onPressed: event => root.keyPressed(event, text.length === 0)
 
             Connections {
                 target: menu

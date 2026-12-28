@@ -81,6 +81,7 @@ qt_add_resources(modernappmenu menuqml
         src/presentation/qml/MenuFooter.qml
         src/presentation/qml/Motion.qml
         src/presentation/qml/IUIComponent.qml
+        src/presentation/qml/KeyAction.qml
 )
 
 ki18n_install(po)

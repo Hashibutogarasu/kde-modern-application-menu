@@ -46,6 +46,33 @@ IUIComponent {
         list.currentIndex = next
     }
 
+    function movePage(direction) {
+        moveSelection(direction * Math.max(1, Math.floor(list.height / (itemHeight + itemSpacing))))
+    }
+
+    readonly property list<KeyAction> keyActions: [
+        KeyAction { standardKey: StandardKey.MoveToNextLine; step: 1 },
+        KeyAction { standardKey: StandardKey.MoveToPreviousLine; step: -1 },
+        KeyAction { standardKey: StandardKey.MoveToNextPage; page: 1 },
+        KeyAction { standardKey: StandardKey.MoveToPreviousPage; page: -1 },
+        KeyAction { standardKey: StandardKey.MoveToNextChar; step: 1; onlyWhenTextIsEmpty: true },
+        KeyAction { standardKey: StandardKey.MoveToPreviousChar; step: -1; onlyWhenTextIsEmpty: true }
+    ]
+
+    function handleKey(event, textIsEmpty) {
+        for (const action of keyActions) {
+            if (event.matches(action.standardKey) && (textIsEmpty || !action.onlyWhenTextIsEmpty)) {
+                if (action.page !== 0) {
+                    movePage(action.page)
+                } else {
+                    moveSelection(action.step)
+                }
+                event.accepted = true
+                return
+            }
+        }
+    }
+
     function revealCurrent() {
         if (list.currentIndex < 0) {
             return
@@ -155,7 +182,7 @@ IUIComponent {
         keyNavigationEnabled: false
         highlightFollowsCurrentItem: false
 
-        onCurrentIndexChanged: Qt.callLater(root.revealCurrent)
+        onCurrentIndexChanged: root.revealCurrent()
 
         onActiveFocusChanged: {
             if (activeFocus) {
@@ -163,8 +190,7 @@ IUIComponent {
             }
         }
 
-        Keys.onUpPressed: root.moveSelection(-1)
-        Keys.onDownPressed: root.moveSelection(1)
+        Keys.onPressed: event => root.handleKey(event, true)
         Keys.onReturnPressed: root.activateSelection()
         Keys.onEnterPressed: root.activateSelection()
 
@@ -172,6 +198,7 @@ IUIComponent {
             id: scrollAnimation
             target: list
             property: "contentY"
+            easing.type: root.indexJump ? Easing.InOutCubic : Easing.OutCubic
         }
 
         delegate: ItemDelegate {

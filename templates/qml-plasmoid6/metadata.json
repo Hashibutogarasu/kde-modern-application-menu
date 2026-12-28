@@ -3,8 +3,7 @@
     "KPlugin": {
         "Authors": [
             {
-                "Email": "%{EMAIL}",
-                "Name": "%{AUTHOR}"
+                "Name": "Hashibutogarasu"
             }
         ],
         "Category": "Utilities",
@@ -12,7 +11,7 @@
         "EnabledByDefault": true,
         "Icon": "applications-system",
         "License": "LGPL-2.1+",
-        "Name": "%{APPNAME}",
+        "Name": "Modern Applications Menu",
         "Version": "1.0",
         "Website": "https://plasma.kde.org/"
     },

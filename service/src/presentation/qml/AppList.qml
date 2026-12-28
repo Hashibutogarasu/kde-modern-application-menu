@@ -17,6 +17,7 @@ Item {
 
     function reset() {
         scrollAnimation.stop()
+        followAnimation.stop()
         list.currentIndex = -1
         list.contentY = -list.topMargin
     }
@@ -27,7 +28,29 @@ Item {
         }
         const start = list.currentIndex < 0 ? (step > 0 ? -1 : list.count) : list.currentIndex
         list.currentIndex = Math.max(0, Math.min(list.count - 1, start + step))
-        list.positionViewAtIndex(list.currentIndex, ListView.Contain)
+        revealCurrent()
+    }
+
+    function revealCurrent() {
+        if (list.currentIndex < 0 || scrollAnimation.running) {
+            return
+        }
+        const step = itemHeight + itemSpacing
+        const itemTop = list.currentIndex * step
+        const itemBottom = itemTop + itemHeight
+        const minY = -list.topMargin
+        const maxY = Math.max(minY, list.contentHeight - list.height - list.topMargin)
+        let target = list.contentY
+        if (itemTop - list.topMargin < list.contentY) {
+            target = itemTop - list.topMargin
+        } else if (itemBottom + list.bottomMargin > list.contentY + list.height) {
+            target = itemBottom + list.bottomMargin - list.height
+        }
+        target = Math.max(minY, Math.min(maxY, target))
+        if (target !== list.contentY) {
+            followAnimation.to = target
+            followAnimation.restart()
+        }
     }
 
     function activateSelection() {
@@ -36,16 +59,29 @@ Item {
         }
     }
 
+    function resetSelection() {
+        list.currentIndex = menu.searchText.length > 0 ? 0 : -1
+    }
+
     Connections {
         target: menu
 
         function onSearchTextChanged() {
-            list.currentIndex = menu.searchText.length > 0 ? 0 : -1
+            root.resetSelection()
+        }
+    }
+
+    Connections {
+        target: menu.apps
+
+        function onModelReset() {
+            root.resetSelection()
         }
     }
 
     function scrollToRow(row) {
         const maxY = Math.max(0, list.contentHeight - list.height)
+        followAnimation.stop()
         scrollAnimation.to = Math.min(maxY, row * (itemHeight + itemSpacing))
         scrollAnimation.restart()
     }
@@ -88,11 +124,21 @@ Item {
         model: menu.apps
         boundsBehavior: Flickable.StopAtBounds
         activeFocusOnTab: true
-        keyNavigationEnabled: true
+        keyNavigationEnabled: false
         highlightFollowsCurrentItem: false
 
+        Keys.onUpPressed: root.moveSelection(-1)
+        Keys.onDownPressed: root.moveSelection(1)
         Keys.onReturnPressed: root.activateSelection()
         Keys.onEnterPressed: root.activateSelection()
+
+        NumberAnimation {
+            id: followAnimation
+            target: list
+            property: "contentY"
+            duration: menu.animationDuration
+            easing.type: Easing.InOutCubic
+        }
 
         NumberAnimation {
             id: scrollAnimation

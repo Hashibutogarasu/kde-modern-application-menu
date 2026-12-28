@@ -101,6 +101,8 @@ Item {
 
             MenuHeader {
                 Layout.fillWidth: true
+                onSelectionMoved: step => appList.moveSelection(step)
+                onSelectionActivated: appList.activateSelection()
             }
 
             RowLayout {

@@ -21,6 +21,29 @@ Item {
         list.contentY = -list.topMargin
     }
 
+    function moveSelection(step) {
+        if (list.count === 0) {
+            return
+        }
+        const start = list.currentIndex < 0 ? (step > 0 ? -1 : list.count) : list.currentIndex
+        list.currentIndex = Math.max(0, Math.min(list.count - 1, start + step))
+        list.positionViewAtIndex(list.currentIndex, ListView.Contain)
+    }
+
+    function activateSelection() {
+        if (list.count > 0) {
+            menu.launch(Math.max(0, list.currentIndex))
+        }
+    }
+
+    Connections {
+        target: menu
+
+        function onSearchTextChanged() {
+            list.currentIndex = menu.searchText.length > 0 ? 0 : -1
+        }
+    }
+
     function scrollToRow(row) {
         const maxY = Math.max(0, list.contentHeight - list.height)
         scrollAnimation.to = Math.min(maxY, row * (itemHeight + itemSpacing))
@@ -64,6 +87,12 @@ Item {
         bottomMargin: 6
         model: menu.apps
         boundsBehavior: Flickable.StopAtBounds
+        activeFocusOnTab: true
+        keyNavigationEnabled: true
+        highlightFollowsCurrentItem: false
+
+        Keys.onReturnPressed: root.activateSelection()
+        Keys.onEnterPressed: root.activateSelection()
 
         NumberAnimation {
             id: scrollAnimation
@@ -90,6 +119,8 @@ Item {
             leftPadding: 12
             spacing: 12
             display: AbstractButton.TextBesideIcon
+            highlighted: ListView.isCurrentItem
+            focusPolicy: Qt.NoFocus
             onClicked: menu.launch(index)
 
             MouseArea {

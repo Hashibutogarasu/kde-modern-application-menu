@@ -7,6 +7,7 @@
 #include <QQmlContext>
 #include <QQuickItem>
 #include <QQuickView>
+#include <QSignalSpy>
 #include <QTest>
 
 using namespace modernappmenu;
@@ -145,18 +146,50 @@ private Q_SLOTS:
         view.resize(1280, 800);
         view.show();
         QVERIFY(QTest::qWaitForWindowExposed(&view));
+        QMetaObject::invokeMethod(view.rootObject(), "resetState");
         view.rootObject()->setProperty("open", true);
         QTest::qWait(600);
 
         auto *appList = view.rootObject()->findChild<QObject *>(QStringLiteral("appList"));
         QVERIFY(appList != nullptr);
 
-        controller.requestSearchFocus();
+        for (int i = 0; i < 3; ++i) {
+            QTest::keyClick(&view, Qt::Key_Tab);
+        }
+        QVERIFY(!appList->property("listFocused").toBool());
+
         for (int i = 0; i < 15; ++i) {
             QTest::keyClick(&view, Qt::Key_Down);
+            QCOMPARE(appList->property("selectedIndex").toInt(), i);
+            QTRY_VERIFY(appList->property("currentItemVisible").toBool());
         }
-        const qreal lastBottom = 14 * 58 + 52;
-        QTRY_VERIFY(appList->property("scrollPosition").toReal() + appList->property("viewHeight").toReal() >= lastBottom);
+    }
+
+    void escapeClearsTheSearchWithoutClosingTheDrawer()
+    {
+        ManySource source;
+        MemorySettings settings;
+        presentation::MenuController controller(source, settings);
+        controller.setPanelWidth(400);
+
+        QQuickView view;
+        view.rootContext()->setContextProperty(QStringLiteral("menu"), &controller);
+        view.setSource(QUrl::fromLocalFile(QStringLiteral(QML_DIR "/MenuView.qml")));
+        QVERIFY(view.status() == QQuickView::Ready);
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(1280, 800);
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        view.rootObject()->setProperty("open", true);
+        QTest::qWait(600);
+
+        QSignalSpy dismissed(view.rootObject(), SIGNAL(dismissed()));
+        controller.requestSearchFocus();
+        controller.setSearchText(QStringLiteral("app"));
+        QTest::qWait(100);
+        QTest::keyClick(&view, Qt::Key_Escape);
+        QTRY_COMPARE(controller.searchText(), QString());
+        QCOMPARE(dismissed.count(), 0);
     }
 
     void rightClickingAnAppLoadsTheKdeActions()

@@ -4,7 +4,7 @@
 import QtQuick
 import QtQuick.Controls
 
-Item {
+IUIComponent {
     id: bar
 
     property string currentKey
@@ -22,6 +22,11 @@ Item {
     readonly property color hoverColor: Qt.lighter(primary, 1 + menu.hoverBrightness / 100)
 
     signal jumpRequested(int row)
+
+    function reset() {
+        hoveredSlot = -1
+        targetKey = ""
+    }
 
     function slotAt(y) {
         return Math.max(0, Math.min(slotCount - 1, Math.floor(y / (height / slotCount))))

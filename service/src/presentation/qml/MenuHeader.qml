@@ -6,80 +6,100 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-RowLayout {
-    spacing: 12
+IUIComponent {
+    id: root
 
-    signal selectionMoved(int step)
+    readonly property bool searchActive: searchField.activeFocus
+
+    signal keyPressed(var event, bool textIsEmpty)
     signal selectionActivated()
+    signal searchCancelled()
+
+    implicitWidth: row.implicitWidth
+    implicitHeight: row.implicitHeight
+
+    function activateSearch() {
+        searchField.forceActiveFocus()
+    }
+
+    function reset() {
+        searchField.text = ""
+    }
 
     SystemPalette {
         id: palette
     }
 
-    Item {
-        Layout.margins: 12
-        Layout.preferredWidth: 48
-        Layout.preferredHeight: 48
+    RowLayout {
+        id: row
 
-        Image {
-            id: face
-            anchors.fill: parent
-            source: menu.userIconPath ? "file://" + menu.userIconPath : ""
-            fillMode: Image.PreserveAspectCrop
-            visible: status === Image.Ready
-            smooth: true
-        }
+        anchors.fill: parent
+        spacing: 12
 
-        Rectangle {
-            anchors.fill: parent
-            radius: width / 2
-            color: palette.mid
-            visible: face.status !== Image.Ready
+        Item {
+            Layout.margins: 12
+            Layout.preferredWidth: 48
+            Layout.preferredHeight: 48
 
-            Label {
-                anchors.centerIn: parent
-                text: menu.userName.length > 0 ? menu.userName.charAt(0).toUpperCase() : ""
-            }
-        }
-    }
-
-    Kirigami.SearchField {
-        id: searchField
-
-        Layout.fillWidth: true
-        onTextChanged: menu.searchText = text
-        onAccepted: selectionActivated()
-
-        Keys.onPressed: event => {
-            if (event.matches(StandardKey.MoveToNextLine)) {
-                selectionMoved(1)
-                event.accepted = true
-            } else if (event.matches(StandardKey.MoveToPreviousLine)) {
-                selectionMoved(-1)
-                event.accepted = true
-            }
-        }
-
-        Connections {
-            target: menu
-
-            function onFocusSearchRequested() {
-                searchField.forceActiveFocus()
-                searchField.selectAll()
+            Image {
+                id: face
+                anchors.fill: parent
+                source: menu.userIconPath ? "file://" + menu.userIconPath : ""
+                fillMode: Image.PreserveAspectCrop
+                visible: status === Image.Ready
+                smooth: true
             }
 
-            function onSearchTextChanged() {
-                if (menu.searchText !== searchField.text) {
-                    searchField.text = menu.searchText
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: palette.mid
+                visible: face.status !== Image.Ready
+
+                Label {
+                    anchors.centerIn: parent
+                    text: menu.userName.length > 0 ? menu.userName.charAt(0).toUpperCase() : ""
                 }
             }
         }
-    }
 
-    ComboBox {
-        Layout.margins: 12
-        model: menu.sortModeLabels
-        currentIndex: menu.sortModeIndex
-        onActivated: index => menu.sortModeIndex = index
+        Kirigami.SearchField {
+            id: searchField
+
+            Layout.fillWidth: true
+            autoAccept: false
+            onTextChanged: menu.searchText = text
+            onAccepted: root.selectionActivated()
+
+            Keys.onEscapePressed: event => {
+                text = ""
+                root.searchCancelled()
+                event.accepted = true
+            }
+
+            Keys.onPressed: event => root.keyPressed(event, text.length === 0)
+
+            Connections {
+                target: menu
+
+                function onFocusSearchRequested() {
+                    searchField.forceActiveFocus()
+                    searchField.selectAll()
+                }
+
+                function onSearchTextChanged() {
+                    if (menu.searchText !== searchField.text) {
+                        searchField.text = menu.searchText
+                    }
+                }
+            }
+        }
+
+        ComboBox {
+            Layout.margins: 12
+            model: menu.sortModeLabels
+            currentIndex: menu.sortModeIndex
+            onActivated: index => menu.sortModeIndex = index
+        }
     }
 }

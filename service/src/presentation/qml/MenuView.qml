@@ -12,9 +12,19 @@ Item {
     signal closed()
     signal dismissed()
 
+    readonly property bool appFocus: header.searchActive || appList.listFocused
+
+    onAppFocusChanged: {
+        if (!appFocus) {
+            appList.clearSelection()
+        }
+    }
+
     function resetState() {
         panel.forceActiveFocus()
-        appList.reset()
+        for (const component of [header, appList, indexBar]) {
+            component.reset()
+        }
     }
 
     onOpenChanged: {
@@ -98,9 +108,12 @@ Item {
             spacing: 0
 
             MenuHeader {
+                id: header
+
                 Layout.fillWidth: true
-                onSelectionMoved: step => appList.moveSelection(step)
+                onKeyPressed: (event, textIsEmpty) => appList.handleKey(event, textIsEmpty)
                 onSelectionActivated: appList.activateSelection()
+                onSearchCancelled: panel.forceActiveFocus()
             }
 
             RowLayout {
@@ -114,6 +127,10 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     onActionTriggered: root.dismissed()
+                    onFocusGained: {
+                        appList.engaged = true
+                        header.activateSearch()
+                    }
                 }
 
                 IndexBar {

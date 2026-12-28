@@ -22,8 +22,6 @@
         modern-applications-menu = final.callPackage ./nix/package.nix { };
       };
 
-      # Enable with: imports = [ inputs.<name>.homeManagerModules.default ];
-      #              programs.modern-applications-menu.enable = true;
       homeManagerModules.default =
         {
           config,
@@ -45,6 +43,8 @@
           packages = [
             pkgs.kdePackages.plasma-sdk
             pkgs.kdePackages.qtdeclarative
+            pkgs.kdePackages.plasma-desktop
+            pkgs.kdePackages.plasma-workspace
           ];
           shellHook = ''
             export QT_PLUGIN_PATH="$PWD/build/bin:$QT_PLUGIN_PATH"

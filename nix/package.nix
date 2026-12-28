@@ -22,7 +22,16 @@ stdenv.mkDerivation {
   buildInputs = [
     kdePackages.qtbase
     kdePackages.qtdeclarative
+    kdePackages.qtsvg
     kdePackages.kconfig
+    kdePackages.kcoreaddons
+    kdePackages.ki18n
+    kdePackages.kio
+    kdePackages.kservice
+    kdePackages.ksvg
+    kdePackages.kitemmodels
+    kdePackages.kirigami
+    kdePackages.plasma-activities
     kdePackages.libplasma
   ];
 

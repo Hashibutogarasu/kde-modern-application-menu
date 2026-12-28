@@ -17,7 +17,7 @@ KCM.SimpleKCM {
     property string cfg_icon: Plasmoid.configuration.icon
     property alias cfg_hoverBrightness: hoverBrightness.value
     property alias cfg_animationDuration: animationDuration.value
-    property string cfg_backgroundMode: Plasmoid.configuration.backgroundMode
+    property int cfg_backgroundMode: Plasmoid.configuration.backgroundMode
     property string cfg_primaryColor: Plasmoid.configuration.primaryColor
     property string cfg_secondaryColor: Plasmoid.configuration.secondaryColor
 
@@ -125,15 +125,9 @@ KCM.SimpleKCM {
 
             Kirigami.FormData.label: i18n("Background:")
 
-            textRole: "text"
-            valueRole: "value"
-            model: [
-                { text: i18n("Default"), value: "default" },
-                { text: i18n("Blur"), value: "blur" },
-                { text: i18n("Frosted glass"), value: "frosted" }
-            ]
-            currentIndex: indexOfValue(root.cfg_backgroundMode)
-            onActivated: root.cfg_backgroundMode = currentValue
+            model: [i18n("Default"), i18n("Blur"), i18n("Frosted glass")]
+            currentIndex: root.cfg_backgroundMode
+            onActivated: index => root.cfg_backgroundMode = index
         }
     }
 }

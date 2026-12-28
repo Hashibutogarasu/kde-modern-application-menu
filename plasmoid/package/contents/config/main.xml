@@ -33,9 +33,14 @@
             <label>Secondary color of the menu as #AARRGGBB or #RRGGBB. Empty uses the KDE theme highlight color.</label>
             <default></default>
         </entry>
-        <entry name="backgroundMode" type="String">
-            <label>Background of the menu: default, blur or frosted.</label>
-            <default>default</default>
+        <entry name="backgroundMode" type="Enum">
+            <label>Background of the menu.</label>
+            <choices>
+                <choice name="Default"/>
+                <choice name="Blur"/>
+                <choice name="Frosted"/>
+            </choices>
+            <default>Default</default>
         </entry>
     </group>
 </kcfg>

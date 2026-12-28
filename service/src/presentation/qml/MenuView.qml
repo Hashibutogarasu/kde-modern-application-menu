@@ -65,21 +65,19 @@ Item {
         onWidthChanged: reportGeometry()
         onHeightChanged: reportGeometry()
 
-        NumberAnimation {
+        Motion {
             id: slideIn
             target: panel
             property: "x"
             to: 0
-            duration: menu.animationDuration
             easing.type: Easing.InCubic
         }
 
-        NumberAnimation {
+        Motion {
             id: slideOut
             target: panel
             property: "x"
             to: panel.offscreenX
-            duration: menu.animationDuration
             easing.type: Easing.OutCubic
             onFinished: root.closed()
         }
@@ -101,6 +99,8 @@ Item {
 
             MenuHeader {
                 Layout.fillWidth: true
+                onSelectionMoved: step => appList.moveSelection(step)
+                onSelectionActivated: appList.activateSelection()
             }
 
             RowLayout {
@@ -110,6 +110,7 @@ Item {
 
                 AppList {
                     id: appList
+                    objectName: "appList"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     onActionTriggered: root.dismissed()

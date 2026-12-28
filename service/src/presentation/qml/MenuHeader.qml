@@ -9,6 +9,9 @@ import org.kde.kirigami as Kirigami
 RowLayout {
     spacing: 12
 
+    signal selectionMoved(int step)
+    signal selectionActivated()
+
     SystemPalette {
         id: palette
     }
@@ -45,6 +48,17 @@ RowLayout {
 
         Layout.fillWidth: true
         onTextChanged: menu.searchText = text
+        onAccepted: selectionActivated()
+
+        Keys.onPressed: event => {
+            if (event.matches(StandardKey.MoveToNextLine)) {
+                selectionMoved(1)
+                event.accepted = true
+            } else if (event.matches(StandardKey.MoveToPreviousLine)) {
+                selectionMoved(-1)
+                event.accepted = true
+            }
+        }
 
         Connections {
             target: menu

@@ -3,6 +3,7 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 
 import org.kde.iconthemes as KIconThemes
 import org.kde.kcmutils as KCM
@@ -13,6 +14,9 @@ KCM.SimpleKCM {
     id: root
 
     readonly property string defaultIcon: "start-here-kde-symbolic"
+    readonly property int defaultHoverBrightness: 50
+    readonly property int defaultAnimationDuration: 220
+    readonly property int defaultBackgroundMode: 0
 
     property string cfg_icon: Plasmoid.configuration.icon
     property alias cfg_hoverBrightness: hoverBrightness.value
@@ -78,30 +82,48 @@ KCM.SimpleKCM {
             }
         }
 
-        QQC2.SpinBox {
-            id: hoverBrightness
-
+        RowLayout {
             Kirigami.FormData.label: i18n("Index hover:")
 
-            from: 0
-            to: 100
-            stepSize: 5
-            textFromValue: value => i18nc("@item:valuesuffix", "%1%", value)
-            valueFromText: text => parseInt(text)
-            value: Plasmoid.configuration.hoverBrightness
+            QQC2.SpinBox {
+                id: hoverBrightness
+
+                from: 0
+                to: 100
+                stepSize: 5
+                textFromValue: value => i18nc("@item:valuesuffix", "%1%", value)
+                valueFromText: text => parseInt(text)
+                value: Plasmoid.configuration.hoverBrightness
+            }
+
+            QQC2.Button {
+                text: i18n("Reset to Default")
+                icon.name: "edit-clear"
+                enabled: hoverBrightness.value !== root.defaultHoverBrightness
+                onClicked: hoverBrightness.value = root.defaultHoverBrightness
+            }
         }
 
-        QQC2.SpinBox {
-            id: animationDuration
-
+        RowLayout {
             Kirigami.FormData.label: i18n("Ease in/out duration:")
 
-            from: 0
-            to: 2000
-            stepSize: 20
-            textFromValue: value => i18nc("@item:valuesuffix", "%1 ms", value)
-            valueFromText: text => parseInt(text)
-            value: Plasmoid.configuration.animationDuration
+            QQC2.SpinBox {
+                id: animationDuration
+
+                from: 0
+                to: 2000
+                stepSize: 20
+                textFromValue: value => i18nc("@item:valuesuffix", "%1 ms", value)
+                valueFromText: text => parseInt(text)
+                value: Plasmoid.configuration.animationDuration
+            }
+
+            QQC2.Button {
+                text: i18n("Reset to Default")
+                icon.name: "edit-clear"
+                enabled: animationDuration.value !== root.defaultAnimationDuration
+                onClicked: animationDuration.value = root.defaultAnimationDuration
+            }
         }
 
         ColorRow {
@@ -120,14 +142,23 @@ KCM.SimpleKCM {
             onEdited: value => root.cfg_secondaryColor = value
         }
 
-        QQC2.ComboBox {
-            id: backgroundMode
-
+        RowLayout {
             Kirigami.FormData.label: i18n("Background:")
 
-            model: [i18n("Default"), i18n("Blur"), i18n("Frosted glass")]
-            currentIndex: root.cfg_backgroundMode
-            onActivated: index => root.cfg_backgroundMode = index
+            QQC2.ComboBox {
+                id: backgroundMode
+
+                model: [i18n("Default"), i18n("Blur"), i18n("Frosted glass")]
+                currentIndex: root.cfg_backgroundMode
+                onActivated: index => root.cfg_backgroundMode = index
+            }
+
+            QQC2.Button {
+                text: i18n("Reset to Default")
+                icon.name: "edit-clear"
+                enabled: root.cfg_backgroundMode !== root.defaultBackgroundMode
+                onClicked: root.cfg_backgroundMode = root.defaultBackgroundMode
+            }
         }
     }
 }

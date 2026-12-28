@@ -88,7 +88,7 @@ void MenuWindow::ensureView()
     if (wayland) {
         m_layer = LayerShellQt::Window::get(m_view.get());
         if (m_layer) {
-            m_layer->setScope(QStringLiteral("modernappmenu"));
+            m_layer->setScope(QStringLiteral("dock"));
             m_layer->setLayer(LayerShellQt::Window::LayerOverlay);
             m_layer->setAnchors({LayerShellQt::Window::AnchorLeft, LayerShellQt::Window::AnchorTop, LayerShellQt::Window::AnchorBottom});
             m_layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 Hashibutogarasu
+    SPDX-License-Identifier: LGPL-2.1-or-later
+-->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+    http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="icon" type="String">
+            <label>The name of the icon shown on the panel.</label>
+            <default>start-here-kde-symbolic</default>
+        </entry>
+        <entry name="hoverBrightness" type="Int">
+            <label>How much brighter than the background the index hover color is, in percent.</label>
+            <default>50</default>
+            <min>0</min>
+            <max>100</max>
+        </entry>
+        <entry name="animationDuration" type="Int">
+            <label>Duration of the ease in and out animations, in milliseconds.</label>
+            <default>220</default>
+            <min>0</min>
+            <max>2000</max>
+        </entry>
+        <entry name="primaryColor" type="String">
+            <label>Primary color of the menu as #AARRGGBB or #RRGGBB. Empty uses the KDE theme background color.</label>
+            <default></default>
+        </entry>
+        <entry name="secondaryColor" type="String">
+            <label>Secondary color of the menu as #AARRGGBB or #RRGGBB. Empty uses the KDE theme highlight color.</label>
+            <default></default>
+        </entry>
+        <entry name="backgroundMode" type="String">
+            <label>Background of the menu: default, blur or frosted.</label>
+            <default>default</default>
+        </entry>
+    </group>
+</kcfg>

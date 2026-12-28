@@ -23,6 +23,6 @@ in
       pkgs.modernappmenuctl
     ];
 
-    home.sessionVariables.QT_PLUGIN_PATH = "${modernappmenu-service}/lib/qt-6/plugins:${pkgs.modern-applications-menu}/lib/qt-6/plugins";
+    home.sessionVariables.QT_PLUGIN_PATH = "${modernappmenu-service}/lib/qt-6/plugins";
   };
 }

@@ -2,6 +2,7 @@
   lib,
   stdenv,
   cmake,
+  gettext,
   kdePackages,
 }:
 
@@ -17,6 +18,7 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     cmake
     kdePackages.extra-cmake-modules
+    gettext
   ];
 
   buildInputs = [
@@ -24,6 +26,7 @@ stdenv.mkDerivation {
     kdePackages.qtdeclarative
     kdePackages.qtsvg
     kdePackages.kconfig
+    kdePackages.kpackage
     kdePackages.kcoreaddons
     kdePackages.ki18n
     kdePackages.kio
@@ -35,9 +38,12 @@ stdenv.mkDerivation {
     kdePackages.libplasma
   ];
 
-  dontWrapQtApps = true;
+  cmakeFlags = [
+    "-DICON_DATA_DIR=${kdePackages.breeze-icons}/share"
+    "-DSVG_PLUGIN_DIR=${kdePackages.qtsvg.out}/lib/qt-6/plugins"
+  ];
 
-  doCheck = true;
+  dontWrapQtApps = true;
 
   meta = {
     description = "Modern Applications Menu - a KDE Plasma 6 applet";

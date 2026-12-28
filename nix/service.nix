@@ -2,6 +2,7 @@
   lib,
   stdenv,
   cmake,
+  gettext,
   kdePackages,
 }:
 
@@ -17,6 +18,7 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     cmake
     kdePackages.extra-cmake-modules
+    gettext
   ];
 
   buildInputs = [
@@ -24,11 +26,20 @@ stdenv.mkDerivation {
     kdePackages.kconfig
     kdePackages.kcoreaddons
     kdePackages.kdbusaddons
+    kdePackages.ki18n
+    kdePackages.kglobalaccel
+    kdePackages.kservice
+    kdePackages.kwindowsystem
+    kdePackages.kio
+    kdePackages.layer-shell-qt
+    kdePackages.qtdeclarative
+    kdePackages.kirigami
+    kdePackages.kitemmodels
+    kdePackages.libplasma
+    kdePackages.plasma-workspace
   ];
 
   dontWrapQtApps = true;
-
-  doCheck = true;
 
   meta = {
     description = "KDED module that routes the Super key to Modern Applications Menu";

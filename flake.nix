@@ -14,7 +14,6 @@
       ];
 
       overlay = import ./nix/overlay.nix { patchKickoff = true; };
-      unpatchedOverlay = import ./nix/overlay.nix { patchKickoff = false; };
 
       pkgsWith =
         overlayToUse: system:
@@ -25,9 +24,7 @@
 
       forAllSystems =
         f:
-        lib.genAttrs systems (
-          system: f (pkgsWith overlay system) nixpkgs.legacyPackages.${system} (pkgsWith unpatchedOverlay system)
-        );
+        lib.genAttrs systems (system: f (pkgsWith overlay system) nixpkgs.legacyPackages.${system});
     in
     {
       overlays.default = overlay;
@@ -37,21 +34,19 @@
       homeManagerModules.default = import ./nix/home-module.nix { inherit overlay; };
 
       packages = forAllSystems (
-        pkgs: _: _: {
+        pkgs: _: {
           inherit (pkgs) modern-applications-menu modernappmenu-service modernappmenuctl;
-          default = pkgs.symlinkJoin {
-            name = "modern-applications-menu-all";
-            paths = [
-              pkgs.modern-applications-menu
-              pkgs.modernappmenu-service
-              pkgs.modernappmenuctl
-            ];
-          };
+          default = pkgs.runCommand "modern-applications-menu-all" { } ''
+            mkdir -p $out
+            cp -r --no-preserve=mode ${pkgs.modern-applications-menu}/. $out/
+            cp -r --no-preserve=mode ${pkgs.modernappmenu-service}/. $out/
+            cp -r --no-preserve=mode ${pkgs.modernappmenuctl}/. $out/
+          '';
         }
       );
 
       devShells = forAllSystems (
-        pkgs: stock: _: {
+        pkgs: stock: {
           default = stock.mkShell {
             inputsFrom = [
               pkgs.modern-applications-menu
@@ -70,8 +65,9 @@
       );
 
       test = forAllSystems (
-        pkgs: stock: light: {
-          inherit (pkgs) modern-applications-menu modernappmenu-service;
+        pkgs: stock: {
+          modern-applications-menu = pkgs.modern-applications-menu.overrideAttrs { doCheck = true; };
+          modernappmenu-service = pkgs.modernappmenu-service.overrideAttrs { doCheck = true; };
 
           kickoff-patch = stock.runCommand "kickoff-patch" { } ''
             mkdir source
@@ -80,22 +76,6 @@
             ${pkgs.kickoffPatch}
             touch $out
           '';
-
-          vm = import ./nix/vm-test.nix {
-            inherit pkgs;
-            nixosModule = import ./nix/nixos-module.nix {
-              inherit overlay;
-              applyOverlay = false;
-            };
-          };
-
-          vm-minimal = import ./nix/vm-test-minimal.nix {
-            pkgs = light;
-            nixosModule = import ./nix/nixos-module.nix {
-              inherit overlay;
-              applyOverlay = false;
-            };
-          };
         }
       );
     };

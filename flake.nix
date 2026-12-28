@@ -39,14 +39,12 @@
       packages = forAllSystems (
         pkgs: _: _: {
           inherit (pkgs) modern-applications-menu modernappmenu-service modernappmenuctl;
-          default = pkgs.symlinkJoin {
-            name = "modern-applications-menu-all";
-            paths = [
-              pkgs.modern-applications-menu
-              pkgs.modernappmenu-service
-              pkgs.modernappmenuctl
-            ];
-          };
+          default = pkgs.runCommand "modern-applications-menu-all" { } ''
+            mkdir -p $out
+            cp -r --no-preserve=mode ${pkgs.modern-applications-menu}/. $out/
+            cp -r --no-preserve=mode ${pkgs.modernappmenu-service}/. $out/
+            cp -r --no-preserve=mode ${pkgs.modernappmenuctl}/. $out/
+          '';
         }
       );
 
@@ -71,7 +69,8 @@
 
       test = forAllSystems (
         pkgs: stock: light: {
-          inherit (pkgs) modern-applications-menu modernappmenu-service;
+          modern-applications-menu = pkgs.modern-applications-menu.overrideAttrs { doCheck = true; };
+          modernappmenu-service = pkgs.modernappmenu-service.overrideAttrs { doCheck = true; };
 
           kickoff-patch = stock.runCommand "kickoff-patch" { } ''
             mkdir source

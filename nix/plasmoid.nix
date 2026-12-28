@@ -24,6 +24,7 @@ stdenv.mkDerivation {
     kdePackages.qtdeclarative
     kdePackages.qtsvg
     kdePackages.kconfig
+    kdePackages.kpackage
     kdePackages.kcoreaddons
     kdePackages.ki18n
     kdePackages.kio
@@ -36,8 +37,6 @@ stdenv.mkDerivation {
   ];
 
   dontWrapQtApps = true;
-
-  doCheck = true;
 
   meta = {
     description = "Modern Applications Menu - a KDE Plasma 6 applet";

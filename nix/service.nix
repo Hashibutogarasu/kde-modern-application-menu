@@ -24,11 +24,16 @@ stdenv.mkDerivation {
     kdePackages.kconfig
     kdePackages.kcoreaddons
     kdePackages.kdbusaddons
+    kdePackages.ki18n
+    kdePackages.kglobalaccel
+    kdePackages.kservice
+    kdePackages.kwindowsystem
+    kdePackages.kio
+    kdePackages.layer-shell-qt
+    kdePackages.qtdeclarative
   ];
 
   dontWrapQtApps = true;
-
-  doCheck = true;
 
   meta = {
     description = "KDED module that routes the Super key to Modern Applications Menu";

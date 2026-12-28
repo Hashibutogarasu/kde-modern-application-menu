@@ -38,9 +38,9 @@ pkgs.testers.runNixOSTest {
 
     with subtest("Super key is routed to Modern Applications Menu"):
         machine.succeed(alice(f"{session_test} superKeyPointsToModernAppMenu"))
-        machine.succeed(alice(f"{count_call} | grep -q 'i 0'"))
+        machine.succeed(alice(f"{count_call} | grep -q \"i 0\""))
         machine.succeed(alice(super_key))
-        machine.succeed(alice(f"{count_call} | grep -q 'i 1'"))
+        machine.succeed(alice(f"{count_call} | grep -q \"i 1\""))
 
     with subtest("Stopping from the context menu action restores the KDE launcher"):
         machine.succeed(alice("modernappmenuctl disable"))

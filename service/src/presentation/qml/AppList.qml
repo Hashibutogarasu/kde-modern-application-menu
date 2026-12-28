@@ -1,0 +1,93 @@
+// SPDX-FileCopyrightText: 2026 Hashibutogarasu
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+import QtQuick
+import QtQuick.Controls
+
+Item {
+    id: root
+
+    readonly property int itemHeight: 52
+    readonly property int itemSpacing: 6
+    readonly property int topRow: Math.max(0, Math.min(list.count - 1, Math.floor((list.contentY + list.topMargin) / (itemHeight + itemSpacing))))
+
+    signal actionTriggered()
+
+    function scrollToRow(row) {
+        const maxY = Math.max(0, list.contentHeight - list.height)
+        scrollAnimation.to = Math.min(maxY, row * (itemHeight + itemSpacing))
+        scrollAnimation.restart()
+    }
+
+    ActionMenu {
+        id: actionMenu
+        onTriggered: root.actionTriggered()
+    }
+
+    ScrollBar {
+        id: scrollBar
+
+        x: 8
+        y: list.y
+        width: 8
+        height: list.height
+        orientation: Qt.Vertical
+        policy: list.contentHeight > list.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+        size: list.visibleArea.heightRatio
+        position: list.visibleArea.yPosition
+        onPositionChanged: {
+            if (pressed) {
+                list.contentY = position * list.contentHeight - list.topMargin
+            }
+        }
+    }
+
+    ListView {
+        id: list
+
+        anchors.fill: parent
+        anchors.leftMargin: 24
+        clip: true
+        spacing: root.itemSpacing
+        leftMargin: 6
+        rightMargin: 12
+        topMargin: 6
+        bottomMargin: 6
+        model: menu.apps
+        boundsBehavior: Flickable.StopAtBounds
+
+        NumberAnimation {
+            id: scrollAnimation
+            target: list
+            property: "contentY"
+            duration: 300
+            easing.type: Easing.InOutQuad
+        }
+
+        delegate: ItemDelegate {
+            id: delegate
+
+            required property int index
+            required property string name
+            required property string iconName
+            required property string desktopId
+
+            width: ListView.view.width - ListView.view.leftMargin - ListView.view.rightMargin
+            height: root.itemHeight
+            text: name
+            icon.name: iconName
+            icon.width: 32
+            icon.height: 32
+            leftPadding: 12
+            spacing: 12
+            display: AbstractButton.TextBesideIcon
+            onClicked: menu.launch(index)
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onClicked: actionMenu.open(delegate.desktopId, delegate)
+            }
+        }
+    }
+}

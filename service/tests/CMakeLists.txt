@@ -10,6 +10,7 @@ endfunction()
 modernappmenu_add_test(tst_ownership_plan)
 modernappmenu_add_test(tst_super_key_service)
 modernappmenu_add_test(tst_config_adapters)
+modernappmenu_add_test(tst_app_filter)
 
 add_executable(session_test session_test.cpp)
 target_link_libraries(session_test PRIVATE modernappmenu_core Qt6::Test)

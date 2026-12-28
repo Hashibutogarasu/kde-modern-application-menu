@@ -6,13 +6,17 @@
                 "Name": "Hashibutogarasu"
             }
         ],
-        "Category": "Utilities",
+        "Category": "System Information",
         "Description": "A modern application menu",
         "EnabledByDefault": true,
-        "Icon": "applications-system",
+        "Icon": "start-here-kde",
+        "Id": "com.karasu256.modernappmenu",
         "License": "LGPL-2.1+",
         "Name": "Modern Applications Menu",
         "Version": "1.0"
     },
-    "X-Plasma-API-Minimum-Version": "6.0"
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
 }

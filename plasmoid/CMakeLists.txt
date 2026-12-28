@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(com.karasu256.modernappmenu)
+project(com.karasu256.modernappmenu LANGUAGES NONE)
 
 set(KF6_MIN_VERSION "6.0.0")
 
@@ -12,22 +12,14 @@ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 
 include(KDEInstallDirs)
 include(KDECMakeSettings)
-include(KDECompilerSettings NO_POLICY_SCOPE)
 
-find_package(Plasma REQUIRED)
-find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config)
+find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Package)
 
-plasma_add_applet(com.karasu256.modernappmenu
-    QML_SOURCES
-        qml/main.qml
-    RESOURCES
-        qml/images/pairs.svgz
-    GENERATE_APPLET_CLASS
-)
+kpackage_install_package(package com.karasu256.modernappmenu plasmoids plasma)
 
 enable_testing()
 
-file(READ metadata.json METADATA_JSON)
+file(READ package/metadata.json METADATA_JSON)
 string(JSON PLUGIN_NAME GET "${METADATA_JSON}" KPlugin Name)
 string(JSON PLUGIN_AUTHOR GET "${METADATA_JSON}" KPlugin Authors 0 Name)
 

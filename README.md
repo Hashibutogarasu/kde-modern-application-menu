@@ -1,3 +1,12 @@
+# Modern Applications Menu
+
+A KDE Plasma 6 applet. The applet itself lives in `plasmoid/`.
+
+## Referenced repositories
+
+- [libplasma](https://invent.kde.org/plasma/libplasma): this repository was cloned from it, and the applet template in `templates/qml-plasmoid6` comes from it.
+- [plasma-desktop](https://invent.kde.org/plasma/plasma-desktop): contains Kickoff, the KDE application menu this project is modeled on.
+
 # libplasma
 
 Foundational libraries, components, and tools of the Plasma workspaces

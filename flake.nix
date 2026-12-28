@@ -6,54 +6,97 @@
   outputs =
     { self, nixpkgs }:
     let
+      inherit (nixpkgs) lib;
+
       systems = [
         "x86_64-linux"
         "aarch64-linux"
       ];
-      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+
+      overlay = import ./nix/overlay.nix { patchKickoff = true; };
+      unpatchedOverlay = import ./nix/overlay.nix { patchKickoff = false; };
+
+      pkgsWith =
+        overlayToUse: system:
+        import nixpkgs {
+          inherit system;
+          overlays = [ overlayToUse ];
+        };
+
+      forAllSystems =
+        f:
+        lib.genAttrs systems (
+          system: f (pkgsWith overlay system) nixpkgs.legacyPackages.${system} (pkgsWith unpatchedOverlay system)
+        );
     in
     {
-      packages = forAllSystems (pkgs: rec {
-        modern-applications-menu = pkgs.callPackage ./nix/package.nix { };
-        default = modern-applications-menu;
-      });
+      overlays.default = overlay;
 
-      overlays.default = final: _prev: {
-        modern-applications-menu = final.callPackage ./nix/package.nix { };
-      };
+      nixosModules.default = import ./nix/nixos-module.nix { inherit overlay; };
 
-      homeManagerModules.default =
-        {
-          config,
-          lib,
-          pkgs,
-          ...
-        }:
-        {
-          options.programs.modern-applications-menu.enable = lib.mkEnableOption "Modern Applications Menu Plasma applet";
+      homeManagerModules.default = import ./nix/home-module.nix { inherit overlay; };
 
-          config = lib.mkIf config.programs.modern-applications-menu.enable {
-            home.packages = [ self.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+      packages = forAllSystems (
+        pkgs: _: _: {
+          inherit (pkgs) modern-applications-menu modernappmenu-service modernappmenuctl;
+          default = pkgs.symlinkJoin {
+            name = "modern-applications-menu-all";
+            paths = [
+              pkgs.modern-applications-menu
+              pkgs.modernappmenu-service
+              pkgs.modernappmenuctl
+            ];
           };
-        };
+        }
+      );
 
-      devShells = forAllSystems (pkgs: {
-        default = pkgs.mkShell {
-          inputsFrom = [ self.packages.${pkgs.stdenv.hostPlatform.system}.default ];
-          packages = [
-            pkgs.kdePackages.plasma-sdk
-            pkgs.kdePackages.qtdeclarative
-            pkgs.kdePackages.plasma-desktop
-            pkgs.kdePackages.plasma-workspace
-          ];
-          shellHook = ''
-            export QT_PLUGIN_PATH="$PWD/build/bin:$QT_PLUGIN_PATH"
+      devShells = forAllSystems (
+        pkgs: stock: _: {
+          default = stock.mkShell {
+            inputsFrom = [
+              pkgs.modern-applications-menu
+              pkgs.modernappmenu-service
+            ];
+            packages = [
+              stock.kdePackages.plasma-sdk
+              stock.kdePackages.qtdeclarative
+              stock.kdePackages.plasma-desktop
+              stock.kdePackages.plasma-workspace
+              stock.kdePackages.kded
+              pkgs.modernappmenuctl
+            ];
+          };
+        }
+      );
+
+      test = forAllSystems (
+        pkgs: stock: light: {
+          inherit (pkgs) modern-applications-menu modernappmenu-service;
+
+          kickoff-patch = stock.runCommand "kickoff-patch" { } ''
+            mkdir source
+            tar -xf ${stock.kdePackages.plasma-desktop.src} -C source --strip-components=1 --wildcards '*/applets/kickoff/main.qml'
+            cd source
+            ${pkgs.kickoffPatch}
+            touch $out
           '';
-        };
-      });
 
-      checks = forAllSystems (pkgs: {
-        build = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      });
+          vm = import ./nix/vm-test.nix {
+            inherit pkgs;
+            nixosModule = import ./nix/nixos-module.nix {
+              inherit overlay;
+              applyOverlay = false;
+            };
+          };
+
+          vm-minimal = import ./nix/vm-test-minimal.nix {
+            pkgs = light;
+            nixosModule = import ./nix/nixos-module.nix {
+              inherit overlay;
+              applyOverlay = false;
+            };
+          };
+        }
+      );
     };
 }

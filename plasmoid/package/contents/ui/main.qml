@@ -14,6 +14,7 @@ PlasmoidItem {
     readonly property string kded: "busctl --user call org.kde.kded6"
     readonly property string statusCommand: "sh -c \"busctl --user call org.kde.kded6 /kded org.kde.kded6 loadedModules | grep -q modernappmenu && printf true || printf false\""
 
+    readonly property var backgroundModeIds: ["default", "blur", "frosted"]
     readonly property string iconName: Plasmoid.configuration.icon || "start-here-kde-symbolic"
 
     Layout.minimumWidth: Kirigami.Units.iconSizes.small
@@ -32,7 +33,7 @@ PlasmoidItem {
         const module = kded + " /modules/modernappmenu com.karasu256.modernappmenu"
         const primary = Plasmoid.configuration.primaryColor ? Plasmoid.configuration.primaryColor.replace("#", "") : "theme"
         const secondary = Plasmoid.configuration.secondaryColor ? Plasmoid.configuration.secondaryColor.replace("#", "") : "theme"
-        const configure = module + " configure isiss " + Plasmoid.configuration.hoverBrightness + " " + Plasmoid.configuration.backgroundMode + " " + Plasmoid.configuration.animationDuration + " " + primary + " " + secondary
+        const configure = module + " configure isiss " + Plasmoid.configuration.hoverBrightness + " " + backgroundModeIds[Plasmoid.configuration.backgroundMode] + " " + Plasmoid.configuration.animationDuration + " " + primary + " " + secondary
         run("sh -c \"" + configure + "; " + module + " activate\"")
     }
 

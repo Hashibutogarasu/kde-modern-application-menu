@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Hashibutogarasu"
+            }
+        ],
+        "Description": "Opens the Modern Applications Menu from the Super key",
+        "EnabledByDefault": true,
+        "License": "LGPL-2.1+",
+        "Name": "Modern Applications Menu",
+        "Version": "1.0"
+    },
+    "X-KDE-Kded-autoload": true,
+    "X-KDE-Kded-load-on-demand": false,
+    "X-KDE-Kded-phase": 1
+}

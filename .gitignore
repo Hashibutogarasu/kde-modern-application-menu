@@ -27,3 +27,5 @@ cmake-build-debug*
 .clangd
 .cache
 .qmlls.ini
+.direnv/
+/result

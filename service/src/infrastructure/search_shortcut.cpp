@@ -4,6 +4,7 @@
 #include "search_shortcut.h"
 
 #include <KGlobalAccel>
+#include <KLocalizedString>
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -36,7 +37,7 @@ SearchShortcut::SearchShortcut(QObject *parent)
     : QObject(parent)
 {
     m_action.setObjectName(ownAction);
-    m_action.setText(QStringLiteral("アプリケーションの検索"));
+    m_action.setText(i18nd("modernappmenu", "Search Applications"));
     m_action.setProperty("componentName", ownComponent);
     m_action.setProperty("componentDisplayName", QStringLiteral("Modern Applications Menu"));
 

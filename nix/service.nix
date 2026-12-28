@@ -2,6 +2,7 @@
   lib,
   stdenv,
   cmake,
+  gettext,
   kdePackages,
 }:
 
@@ -17,6 +18,7 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     cmake
     kdePackages.extra-cmake-modules
+    gettext
   ];
 
   buildInputs = [
@@ -31,6 +33,10 @@ stdenv.mkDerivation {
     kdePackages.kio
     kdePackages.layer-shell-qt
     kdePackages.qtdeclarative
+    kdePackages.kirigami
+    kdePackages.kitemmodels
+    kdePackages.libplasma
+    kdePackages.plasma-workspace
   ];
 
   dontWrapQtApps = true;

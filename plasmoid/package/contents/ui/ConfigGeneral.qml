@@ -26,7 +26,7 @@ KCM.SimpleKCM {
         QQC2.Button {
             id: iconButton
 
-            Kirigami.FormData.label: "アイコン:"
+            Kirigami.FormData.label: i18n("Icon:")
 
             implicitWidth: Kirigami.Units.iconSizes.large + Kirigami.Units.largeSpacing * 2
             implicitHeight: implicitWidth
@@ -44,7 +44,17 @@ KCM.SimpleKCM {
                 anchors.centerIn: parent
                 width: Kirigami.Units.iconSizes.large
                 height: width
+                visible: !root.cfg_icon.startsWith("/")
                 source: root.cfg_icon
+            }
+
+            Image {
+                anchors.centerIn: parent
+                width: Kirigami.Units.iconSizes.large
+                height: width
+                visible: root.cfg_icon.startsWith("/")
+                fillMode: Image.PreserveAspectFit
+                source: root.cfg_icon.startsWith("/") ? "file:" + root.cfg_icon.split("/").map(encodeURIComponent).join("/") : ""
             }
 
             onClicked: iconMenu.open()
@@ -55,13 +65,13 @@ KCM.SimpleKCM {
                 y: parent.height
 
                 QQC2.MenuItem {
-                    text: "選択…"
+                    text: i18n("Choose…")
                     icon.name: "document-open-folder"
                     onClicked: iconDialog.open()
                 }
 
                 QQC2.MenuItem {
-                    text: "既定のアイコンに戻す"
+                    text: i18n("Reset to Default Icon")
                     icon.name: "edit-clear"
                     enabled: root.cfg_icon !== root.defaultIcon
                     onClicked: root.cfg_icon = root.defaultIcon
@@ -72,12 +82,12 @@ KCM.SimpleKCM {
         QQC2.SpinBox {
             id: hoverBrightness
 
-            Kirigami.FormData.label: "インデックスのホバー(背景より明るく):"
+            Kirigami.FormData.label: i18n("Index hover:")
 
             from: 0
             to: 100
             stepSize: 5
-            textFromValue: value => value + "%"
+            textFromValue: value => i18nc("@item:valuesuffix", "%1%", value)
             valueFromText: text => parseInt(text)
             value: Plasmoid.configuration.hoverBrightness
         }
@@ -85,18 +95,18 @@ KCM.SimpleKCM {
         QQC2.SpinBox {
             id: animationDuration
 
-            Kirigami.FormData.label: "イーズインアウトの時間:"
+            Kirigami.FormData.label: i18n("Ease in/out duration:")
 
             from: 0
             to: 2000
             stepSize: 20
-            textFromValue: value => value + " ms"
+            textFromValue: value => i18nc("@item:valuesuffix", "%1 ms", value)
             valueFromText: text => parseInt(text)
             value: Plasmoid.configuration.animationDuration
         }
 
         RowLayout {
-            Kirigami.FormData.label: "背景色:"
+            Kirigami.FormData.label: i18n("Background color:")
 
             KQuickControls.ColorButton {
                 showAlphaChannel: true
@@ -105,7 +115,7 @@ KCM.SimpleKCM {
             }
 
             QQC2.TextField {
-                placeholderText: "テーマ色"
+                placeholderText: i18n("Theme color")
                 text: root.cfg_backgroundColor
                 validator: RegularExpressionValidator {
                     regularExpression: /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})?$/
@@ -120,7 +130,7 @@ KCM.SimpleKCM {
             }
 
             QQC2.Button {
-                text: "テーマ色に戻す"
+                text: i18n("Reset to Theme Color")
                 icon.name: "edit-clear"
                 enabled: root.cfg_backgroundColor !== ""
                 onClicked: root.cfg_backgroundColor = ""
@@ -130,14 +140,14 @@ KCM.SimpleKCM {
         QQC2.ComboBox {
             id: backgroundMode
 
-            Kirigami.FormData.label: "背景:"
+            Kirigami.FormData.label: i18n("Background:")
 
             textRole: "text"
             valueRole: "value"
             model: [
-                { text: "標準", value: "default" },
-                { text: "ぼかし", value: "blur" },
-                { text: "すりガラス", value: "frosted" }
+                { text: i18n("Default"), value: "default" },
+                { text: i18n("Blur"), value: "blur" },
+                { text: i18n("Frosted glass"), value: "frosted" }
             ]
             currentIndex: indexOfValue(root.cfg_backgroundMode)
             onActivated: root.cfg_backgroundMode = currentValue

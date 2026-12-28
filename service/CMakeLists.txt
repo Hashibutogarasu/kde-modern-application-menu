@@ -81,5 +81,7 @@ qt_add_resources(modernappmenu menuqml
         src/presentation/qml/MenuFooter.qml
 )
 
+ki18n_install(po)
+
 enable_testing()
 add_subdirectory(tests)

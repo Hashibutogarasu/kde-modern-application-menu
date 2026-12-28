@@ -20,6 +20,4 @@ bool hasIndex(SortMode mode);
 QString sortModeId(SortMode mode);
 
 SortMode sortModeFromId(const QString &id);
-
-QString sortModeLabel(SortMode mode);
 }

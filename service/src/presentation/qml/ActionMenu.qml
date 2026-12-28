@@ -25,7 +25,8 @@ Item {
             const index = apps.index(row, 0)
             if (apps.data(index, favoriteRole) === "applications:" + desktopId) {
                 root.currentRow = row
-                root.actionList = apps.data(index, actionRole)                popup.visualParent = visualParent
+                root.actionList = apps.data(index, actionRole)
+                popup.visualParent = visualParent
                 popup.openRelative()
                 return
             }

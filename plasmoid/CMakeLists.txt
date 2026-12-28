@@ -13,9 +13,10 @@ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 include(KDEInstallDirs)
 include(KDECMakeSettings)
 
-find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Package)
+find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS I18n Package)
 
 kpackage_install_package(package com.karasu256.modernappmenu plasmoids plasma)
+ki18n_install(po)
 
 enable_testing()
 

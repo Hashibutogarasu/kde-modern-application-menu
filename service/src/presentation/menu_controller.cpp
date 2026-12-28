@@ -8,6 +8,8 @@
 #include "infrastructure/session_actions.h"
 #include "infrastructure/user_profile.h"
 
+#include <KLocalizedString>
+
 #include <QColor>
 
 #include <algorithm>
@@ -34,7 +36,7 @@ QStringList MenuController::sortModeLabels() const
 {
     QStringList labels;
     for (const domain::SortMode mode : domain::allSortModes()) {
-        labels.append(domain::sortModeLabel(mode));
+        labels.append(mode == domain::SortMode::Gojuon ? i18nd("modernappmenu", "Japanese syllabary order") : i18nd("modernappmenu", "A to Z"));
     }
     return labels;
 }

@@ -2,6 +2,7 @@
   lib,
   stdenv,
   cmake,
+  gettext,
   kdePackages,
 }:
 
@@ -17,6 +18,7 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     cmake
     kdePackages.extra-cmake-modules
+    gettext
   ];
 
   buildInputs = [

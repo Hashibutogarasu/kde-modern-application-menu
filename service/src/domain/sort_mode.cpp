@@ -29,9 +29,4 @@ SortMode sortModeFromId(const QString &id)
 {
     return id == QLatin1String("gojuon") ? SortMode::Gojuon : SortMode::Alphabetical;
 }
-
-QString sortModeLabel(SortMode mode)
-{
-    return mode == SortMode::Gojuon ? QStringLiteral("50音順") : QStringLiteral("A〜Z");
-}
 }

@@ -15,7 +15,7 @@ PlasmoidItem {
 
     preferredRepresentation: compactRepresentation
     Plasmoid.icon: Plasmoid.configuration.icon
-    toolTipMainText: "Modern Applications Menu"
+    toolTipMainText: i18n("Modern Applications Menu")
 
     function run(command) {
         executor.connectSource(command)
@@ -56,8 +56,16 @@ PlasmoidItem {
 
         Kirigami.Icon {
             anchors.fill: parent
+            visible: !Plasmoid.configuration.icon.startsWith("/")
             source: Plasmoid.configuration.icon
             active: mouse.containsMouse
+        }
+
+        Image {
+            anchors.fill: parent
+            visible: Plasmoid.configuration.icon.startsWith("/")
+            fillMode: Image.PreserveAspectFit
+            source: Plasmoid.configuration.icon.startsWith("/") ? "file:" + Plasmoid.configuration.icon.split("/").map(encodeURIComponent).join("/") : ""
         }
 
         MouseArea {
@@ -71,7 +79,7 @@ PlasmoidItem {
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
             id: moduleAction
-            text: "ModernAppMenu"
+            text: i18n("ModernAppMenu")
             icon.name: "view-app-grid"
             checkable: true
             onTriggered: {

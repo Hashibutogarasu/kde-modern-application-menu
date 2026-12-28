@@ -110,6 +110,7 @@ Item {
 
                 AppList {
                     id: appList
+                    objectName: "appList"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     onActionTriggered: root.dismissed()

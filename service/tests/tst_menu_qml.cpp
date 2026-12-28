@@ -25,6 +25,20 @@ public:
     }
 };
 
+class ManySource : public application::AppSource
+{
+public:
+    QList<domain::AppEntry> all() const override
+    {
+        QList<domain::AppEntry> entries;
+        for (int i = 0; i < 60; ++i) {
+            const QString name = QStringLiteral("App%1").arg(i, 2, 10, QLatin1Char('0'));
+            entries.append({name + QStringLiteral(".desktop"), name, name.toLower(), QStringLiteral("/usr/bin/") + name.toLower()});
+        }
+        return entries;
+    }
+};
+
 class MemorySettings : public application::MenuSettings
 {
 public:
@@ -114,6 +128,40 @@ private Q_SLOTS:
         }
         QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join(QLatin1Char('\n'))));
         QVERIFY(view.rootObject() != nullptr);
+    }
+
+    void scrollFollowsTheKeyboardSelection()
+    {
+        ManySource source;
+        MemorySettings settings;
+        presentation::MenuController controller(source, settings);
+        controller.setPanelWidth(400);
+
+        QQuickView view;
+        view.rootContext()->setContextProperty(QStringLiteral("menu"), &controller);
+        view.setSource(QUrl::fromLocalFile(QStringLiteral(QML_DIR "/MenuView.qml")));
+        QVERIFY(view.status() == QQuickView::Ready);
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(1280, 800);
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        view.rootObject()->setProperty("open", true);
+        QTest::qWait(600);
+
+        auto *appList = view.rootObject()->findChild<QObject *>(QStringLiteral("appList"));
+        QVERIFY(appList != nullptr);
+        QCOMPARE(appList->property("scrollPosition").toReal(), -6.0);
+
+        controller.requestSearchFocus();
+        controller.setSearchText(QStringLiteral("app"));
+        QTest::qWait(200);
+        for (int i = 0; i < 60; ++i) {
+            QTest::keyClick(&view, Qt::Key_Down);
+            QTest::qWait(30);
+        }
+        QTRY_VERIFY(appList->property("scrollPosition").toReal() > 0);
+        const qreal selectedBottom = 59 * 58 + 52;
+        QTRY_VERIFY(appList->property("scrollPosition").toReal() + appList->property("viewHeight").toReal() >= selectedBottom);
     }
 
     void rightClickingAnAppLoadsTheKdeActions()

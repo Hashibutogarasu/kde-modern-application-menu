@@ -11,6 +11,9 @@ Item {
     readonly property int itemSpacing: 6
     readonly property int topRow: Math.max(0, Math.min(list.count - 1, Math.floor((list.contentY + list.topMargin) / (itemHeight + itemSpacing))))
 
+    readonly property real maxScroll: Math.max(-list.topMargin, list.count * (itemHeight + itemSpacing) - itemSpacing + list.bottomMargin - list.height)
+    readonly property real scrollPosition: list.contentY
+    readonly property real viewHeight: list.height
     property bool indexJump: false
     readonly property bool jumping: scrollAnimation.running && indexJump
 
@@ -39,7 +42,6 @@ Item {
         const itemTop = list.currentIndex * step
         const itemBottom = itemTop + itemHeight
         const minY = -list.topMargin
-        const maxY = Math.max(minY, list.contentHeight - list.height - list.topMargin)
         const current = scrollAnimation.running ? scrollAnimation.to : list.contentY
         let target = current
         if (itemTop - list.topMargin < current) {
@@ -47,7 +49,7 @@ Item {
         } else if (itemBottom + list.bottomMargin > current + list.height) {
             target = itemBottom + list.bottomMargin - list.height
         }
-        target = Math.max(minY, Math.min(maxY, target))
+        target = Math.max(minY, Math.min(maxScroll, target))
         if (target !== current) {
             scrollTo(target, false)
         }
@@ -86,8 +88,7 @@ Item {
     }
 
     function scrollToRow(row) {
-        const maxY = Math.max(0, list.contentHeight - list.height)
-        scrollTo(Math.min(maxY, row * (itemHeight + itemSpacing)), true)
+        scrollTo(Math.min(maxScroll, row * (itemHeight + itemSpacing)), true)
     }
 
     ActionMenu {

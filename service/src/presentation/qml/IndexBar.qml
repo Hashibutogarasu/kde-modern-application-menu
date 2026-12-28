@@ -79,10 +79,7 @@ Item {
         y: bar.currentPercent * bar.height
 
         Behavior on y {
-            NumberAnimation {
-                duration: menu.animationDuration
-                easing.type: Easing.InOutCubic
-            }
+            Motion {}
         }
     }
 

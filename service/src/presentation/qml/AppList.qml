@@ -11,13 +11,13 @@ Item {
     readonly property int itemSpacing: 6
     readonly property int topRow: Math.max(0, Math.min(list.count - 1, Math.floor((list.contentY + list.topMargin) / (itemHeight + itemSpacing))))
 
-    readonly property bool jumping: scrollAnimation.running
+    property bool indexJump: false
+    readonly property bool jumping: scrollAnimation.running && indexJump
 
     signal actionTriggered()
 
     function reset() {
         scrollAnimation.stop()
-        followAnimation.stop()
         list.currentIndex = -1
         list.contentY = -list.topMargin
     }
@@ -32,7 +32,7 @@ Item {
     }
 
     function revealCurrent() {
-        if (list.currentIndex < 0 || scrollAnimation.running) {
+        if (list.currentIndex < 0) {
             return
         }
         const step = itemHeight + itemSpacing
@@ -40,16 +40,16 @@ Item {
         const itemBottom = itemTop + itemHeight
         const minY = -list.topMargin
         const maxY = Math.max(minY, list.contentHeight - list.height - list.topMargin)
-        let target = list.contentY
-        if (itemTop - list.topMargin < list.contentY) {
+        const current = scrollAnimation.running ? scrollAnimation.to : list.contentY
+        let target = current
+        if (itemTop - list.topMargin < current) {
             target = itemTop - list.topMargin
-        } else if (itemBottom + list.bottomMargin > list.contentY + list.height) {
+        } else if (itemBottom + list.bottomMargin > current + list.height) {
             target = itemBottom + list.bottomMargin - list.height
         }
         target = Math.max(minY, Math.min(maxY, target))
-        if (target !== list.contentY) {
-            followAnimation.to = target
-            followAnimation.restart()
+        if (target !== current) {
+            scrollTo(target, false)
         }
     }
 
@@ -79,11 +79,15 @@ Item {
         }
     }
 
+    function scrollTo(y, fromIndex) {
+        indexJump = fromIndex
+        scrollAnimation.to = y
+        scrollAnimation.restart()
+    }
+
     function scrollToRow(row) {
         const maxY = Math.max(0, list.contentHeight - list.height)
-        followAnimation.stop()
-        scrollAnimation.to = Math.min(maxY, row * (itemHeight + itemSpacing))
-        scrollAnimation.restart()
+        scrollTo(Math.min(maxY, row * (itemHeight + itemSpacing)), true)
     }
 
     ActionMenu {
@@ -132,20 +136,10 @@ Item {
         Keys.onReturnPressed: root.activateSelection()
         Keys.onEnterPressed: root.activateSelection()
 
-        NumberAnimation {
-            id: followAnimation
-            target: list
-            property: "contentY"
-            duration: menu.animationDuration
-            easing.type: Easing.InOutCubic
-        }
-
-        NumberAnimation {
+        Motion {
             id: scrollAnimation
             target: list
             property: "contentY"
-            duration: menu.animationDuration
-            easing.type: Easing.InOutCubic
         }
 
         delegate: ItemDelegate {

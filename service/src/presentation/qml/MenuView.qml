@@ -65,21 +65,19 @@ Item {
         onWidthChanged: reportGeometry()
         onHeightChanged: reportGeometry()
 
-        NumberAnimation {
+        Motion {
             id: slideIn
             target: panel
             property: "x"
             to: 0
-            duration: menu.animationDuration
             easing.type: Easing.InCubic
         }
 
-        NumberAnimation {
+        Motion {
             id: slideOut
             target: panel
             property: "x"
             to: panel.offscreenX
-            duration: menu.animationDuration
             easing.type: Easing.OutCubic
             onFinished: root.closed()
         }

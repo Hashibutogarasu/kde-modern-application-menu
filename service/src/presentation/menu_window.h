@@ -36,6 +36,7 @@ private:
     void open();
     void close();
     void ensureView();
+    void applyGeometry();
     void applyBlur();
 
     MenuController &m_controller;

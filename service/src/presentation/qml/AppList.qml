@@ -15,6 +15,12 @@ Item {
 
     signal actionTriggered()
 
+    function reset() {
+        scrollAnimation.stop()
+        list.currentIndex = -1
+        list.contentY = -list.topMargin
+    }
+
     function scrollToRow(row) {
         const maxY = Math.max(0, list.contentHeight - list.height)
         scrollAnimation.to = Math.min(maxY, row * (itemHeight + itemSpacing))

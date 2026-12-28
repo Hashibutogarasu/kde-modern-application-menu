@@ -12,6 +12,11 @@ Item {
     signal closed()
     signal dismissed()
 
+    function resetState() {
+        panel.forceActiveFocus()
+        appList.reset()
+    }
+
     onOpenChanged: {
         slideIn.stop()
         slideOut.stop()

@@ -75,19 +75,24 @@ void MenuWindow::ensureView()
 
     const QRect area = QGuiApplication::primaryScreen()->geometry();
     m_controller.setPanelWidth(domain::menuWidth(area.width(), m_settings.widthPercent()));
-    m_view->resize(area.size());
+    m_view->resize(m_controller.panelWidth(), area.height());
     m_view->setSource(QUrl(QStringLiteral("qrc:/modernappmenu/MenuView.qml")));
+
+    connect(m_view.get(), &QWindow::activeChanged, this, [this] {
+        if (m_view->isActive()) {
+            m_activated = true;
+        } else if (m_open && m_activated) {
+            close();
+        }
+    });
 
     if (wayland) {
         m_layer = LayerShellQt::Window::get(m_view.get());
         if (m_layer) {
             m_layer->setScope(QStringLiteral("modernappmenu"));
-            m_layer->setLayer(LayerShellQt::Window::LayerTop);
-            m_layer->setAnchors({LayerShellQt::Window::AnchorLeft,
-                                 LayerShellQt::Window::AnchorRight,
-                                 LayerShellQt::Window::AnchorTop,
-                                 LayerShellQt::Window::AnchorBottom});
-            m_layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityExclusive);
+            m_layer->setLayer(LayerShellQt::Window::LayerOverlay);
+            m_layer->setAnchors({LayerShellQt::Window::AnchorLeft, LayerShellQt::Window::AnchorTop, LayerShellQt::Window::AnchorBottom});
+            m_layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
             m_layer->setExclusiveZone(-1);
         }
     }
@@ -112,10 +117,11 @@ void MenuWindow::open()
     const QRect area = screen->geometry();
     m_controller.setPanelWidth(domain::menuWidth(area.width(), m_settings.widthPercent()));
     if (m_layer) {
-        m_layer->setDesiredSize(QSize(0, 0));
+        m_layer->setDesiredSize(QSize(m_controller.panelWidth(), 0));
     }
-    m_view->setGeometry(area);
+    m_view->setGeometry(QRect(area.topLeft(), QSize(m_controller.panelWidth(), area.height())));
 
+    m_activated = false;
     m_open = true;
     connect(
         m_view.get(),
@@ -128,6 +134,7 @@ void MenuWindow::open()
         },
         Qt::SingleShotConnection);
     m_view->show();
+    m_view->requestActivate();
     applyBlur();
 }
 

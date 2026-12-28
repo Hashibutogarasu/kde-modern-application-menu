@@ -43,5 +43,6 @@ private:
     std::unique_ptr<QQuickView> m_view;
     LayerShellQt::Window *m_layer = nullptr;
     bool m_open = false;
+    bool m_activated = false;
 };
 }

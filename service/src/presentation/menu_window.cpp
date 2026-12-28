@@ -31,8 +31,9 @@ void MenuWindow::applyBlur()
     if (!m_view || !m_view->isVisible()) {
         return;
     }
-    const bool blurred = domain::backgroundModeFromId(m_controller.backgroundMode()) != domain::BackgroundMode::Default;
-    KWindowEffects::enableBlurBehind(m_view.get(), blurred, QRegion(m_controller.panelRect().intersected(QRect(QPoint(0, 0), m_view->size()))));
+    const QRect visiblePanel = m_controller.panelRect().intersected(QRect(QPoint(0, 0), m_view->size()));
+    const bool blurred = domain::backgroundModeFromId(m_controller.backgroundMode()) != domain::BackgroundMode::Default && !visiblePanel.isEmpty();
+    KWindowEffects::enableBlurBehind(m_view.get(), blurred, QRegion(visiblePanel));
 }
 
 void MenuWindow::toggle()
@@ -73,9 +74,7 @@ void MenuWindow::ensureView()
     m_view->setResizeMode(QQuickView::SizeRootObjectToView);
     m_view->rootContext()->setContextProperty(QStringLiteral("menu"), &m_controller);
 
-    const QRect area = QGuiApplication::primaryScreen()->geometry();
-    m_controller.setPanelWidth(domain::menuWidth(area.width(), m_settings.widthPercent()));
-    m_view->resize(m_controller.panelWidth(), area.height());
+    m_controller.setPanelWidth(domain::menuWidth(QGuiApplication::primaryScreen()->geometry().width(), m_settings.widthPercent()));
     m_view->setSource(QUrl(QStringLiteral("qrc:/modernappmenu/MenuView.qml")));
 
     connect(m_view.get(), &QWindow::activeChanged, this, [this] {
@@ -103,6 +102,20 @@ void MenuWindow::ensureView()
     }
 }
 
+void MenuWindow::applyGeometry()
+{
+    const QRect area = QGuiApplication::primaryScreen()->geometry();
+    m_controller.setPanelWidth(domain::menuWidth(area.width(), m_settings.widthPercent()));
+    const QSize size(m_controller.panelWidth(), area.height());
+    if (m_view->size() == size) {
+        return;
+    }
+    if (m_layer) {
+        m_layer->setDesiredSize(QSize(size.width(), 0));
+    }
+    m_view->resize(size);
+}
+
 void MenuWindow::open()
 {
     ensureView();
@@ -113,13 +126,7 @@ void MenuWindow::open()
     m_controller.setSearchText(QString());
     m_controller.reload();
 
-    const QScreen *screen = QGuiApplication::primaryScreen();
-    const QRect area = screen->geometry();
-    m_controller.setPanelWidth(domain::menuWidth(area.width(), m_settings.widthPercent()));
-    if (m_layer) {
-        m_layer->setDesiredSize(QSize(m_controller.panelWidth(), 0));
-    }
-    m_view->setGeometry(QRect(area.topLeft(), QSize(m_controller.panelWidth(), area.height())));
+    applyGeometry();
 
     m_activated = false;
     m_open = true;

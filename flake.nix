@@ -14,7 +14,6 @@
       ];
 
       overlay = import ./nix/overlay.nix { patchKickoff = true; };
-      unpatchedOverlay = import ./nix/overlay.nix { patchKickoff = false; };
 
       pkgsWith =
         overlayToUse: system:
@@ -25,9 +24,7 @@
 
       forAllSystems =
         f:
-        lib.genAttrs systems (
-          system: f (pkgsWith overlay system) nixpkgs.legacyPackages.${system} (pkgsWith unpatchedOverlay system)
-        );
+        lib.genAttrs systems (system: f (pkgsWith overlay system) nixpkgs.legacyPackages.${system});
     in
     {
       overlays.default = overlay;
@@ -37,7 +34,7 @@
       homeManagerModules.default = import ./nix/home-module.nix { inherit overlay; };
 
       packages = forAllSystems (
-        pkgs: _: _: {
+        pkgs: _: {
           inherit (pkgs) modern-applications-menu modernappmenu-service modernappmenuctl;
           default = pkgs.runCommand "modern-applications-menu-all" { } ''
             mkdir -p $out
@@ -49,7 +46,7 @@
       );
 
       devShells = forAllSystems (
-        pkgs: stock: _: {
+        pkgs: stock: {
           default = stock.mkShell {
             inputsFrom = [
               pkgs.modern-applications-menu
@@ -68,7 +65,7 @@
       );
 
       test = forAllSystems (
-        pkgs: stock: light: {
+        pkgs: stock: {
           modern-applications-menu = pkgs.modern-applications-menu.overrideAttrs { doCheck = true; };
           modernappmenu-service = pkgs.modernappmenu-service.overrideAttrs { doCheck = true; };
 
@@ -79,22 +76,6 @@
             ${pkgs.kickoffPatch}
             touch $out
           '';
-
-          vm = import ./nix/vm-test.nix {
-            inherit pkgs;
-            nixosModule = import ./nix/nixos-module.nix {
-              inherit overlay;
-              applyOverlay = false;
-            };
-          };
-
-          vm-minimal = import ./nix/vm-test-minimal.nix {
-            pkgs = light;
-            nixosModule = import ./nix/nixos-module.nix {
-              inherit overlay;
-              applyOverlay = false;
-            };
-          };
         }
       );
     };

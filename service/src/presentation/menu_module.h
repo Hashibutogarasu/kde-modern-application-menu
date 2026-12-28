@@ -30,7 +30,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void activate();
     Q_SCRIPTABLE int activationCount() const;
     Q_SCRIPTABLE bool menuVisible() const;
-    Q_SCRIPTABLE void configure(int hoverBrightness, const QString &backgroundMode, int animationDuration, const QString &backgroundColor);
+    Q_SCRIPTABLE void configure(int hoverBrightness, const QString &backgroundMode, int animationDuration, const QString &primaryColor, const QString &secondaryColor);
 
 private:
     modernappmenu::infrastructure::KWinBindingRepository m_bindings;

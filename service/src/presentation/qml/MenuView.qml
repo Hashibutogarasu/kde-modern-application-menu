@@ -44,8 +44,8 @@ Item {
         x: offscreenX
         color: {
             const base = palette.window
-            if (menu.backgroundColor !== "") {
-                return menu.backgroundColor
+            if (menu.primaryColor !== "") {
+                return menu.primaryColor
             }
             if (menu.backgroundMode === "blur") {
                 return Qt.rgba(base.r, base.g, base.b, 0.55)
@@ -111,8 +111,10 @@ Item {
                 }
 
                 IndexBar {
+                    id: indexBar
+
                     visible: menu.hasIndex
-                    currentKey: menu.keyForRow(appList.topRow)
+                    currentKey: appList.jumping ? indexBar.targetKey : menu.keyForRow(appList.topRow)
                     Layout.fillHeight: true
                     Layout.preferredWidth: 32
                     onJumpRequested: row => appList.scrollToRow(row)

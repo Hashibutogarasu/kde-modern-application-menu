@@ -49,15 +49,27 @@ void KConfigMenuSettings::setHoverBrightness(int percent)
     m_config.sync();
 }
 
-QString KConfigMenuSettings::backgroundColor() const
+QString KConfigMenuSettings::primaryColor() const
 {
     m_config.reparseConfiguration();
-    return m_config.group(groupName).readEntry("BackgroundColor", QString());
+    return m_config.group(groupName).readEntry("PrimaryColor", QString());
 }
 
-void KConfigMenuSettings::setBackgroundColor(const QString &color)
+void KConfigMenuSettings::setPrimaryColor(const QString &color)
 {
-    m_config.group(groupName).writeEntry("BackgroundColor", color);
+    m_config.group(groupName).writeEntry("PrimaryColor", color);
+    m_config.sync();
+}
+
+QString KConfigMenuSettings::secondaryColor() const
+{
+    m_config.reparseConfiguration();
+    return m_config.group(groupName).readEntry("SecondaryColor", QString());
+}
+
+void KConfigMenuSettings::setSecondaryColor(const QString &color)
+{
+    m_config.group(groupName).writeEntry("SecondaryColor", color);
     m_config.sync();
 }
 

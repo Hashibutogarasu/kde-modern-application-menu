@@ -120,21 +120,36 @@ int MenuController::animationDuration() const
     return m_settings.animationDuration();
 }
 
-QString MenuController::backgroundColor() const
+QString MenuController::primaryColor() const
 {
-    return m_settings.backgroundColor();
+    return m_settings.primaryColor();
 }
 
-void MenuController::configureAppearance(int hoverBrightness, const QString &backgroundMode, int animationDuration, const QString &backgroundColor)
+QString MenuController::secondaryColor() const
 {
-    QString color;
-    if (!backgroundColor.isEmpty() && backgroundColor != QLatin1String("theme")) {
-        const QColor parsed(backgroundColor.startsWith(QLatin1Char('#')) ? backgroundColor : QLatin1Char('#') + backgroundColor);
-        if (parsed.isValid()) {
-            color = parsed.name(QColor::HexArgb);
-        }
+    return m_settings.secondaryColor();
+}
+
+namespace
+{
+QString normalizedColor(const QString &text)
+{
+    if (text.isEmpty() || text == QLatin1String("theme")) {
+        return {};
     }
-    m_settings.setBackgroundColor(color);
+    const QColor parsed(text.startsWith(QLatin1Char('#')) ? text : QLatin1Char('#') + text);
+    return parsed.isValid() ? parsed.name(QColor::HexArgb) : QString();
+}
+}
+
+void MenuController::configureAppearance(int hoverBrightness,
+                                         const QString &backgroundMode,
+                                         int animationDuration,
+                                         const QString &primaryColor,
+                                         const QString &secondaryColor)
+{
+    m_settings.setPrimaryColor(normalizedColor(primaryColor));
+    m_settings.setSecondaryColor(normalizedColor(secondaryColor));
     m_settings.setHoverBrightness(std::clamp(hoverBrightness, 0, 100));
     m_settings.setBackgroundMode(domain::backgroundModeFromId(backgroundMode));
     m_settings.setAnimationDuration(std::clamp(animationDuration, 0, 2000));

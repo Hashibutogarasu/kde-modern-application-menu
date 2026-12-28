@@ -38,6 +38,11 @@ stdenv.mkDerivation {
     kdePackages.libplasma
   ];
 
+  cmakeFlags = [
+    "-DICON_DATA_DIR=${kdePackages.breeze-icons}/share"
+    "-DSVG_PLUGIN_DIR=${kdePackages.qtsvg.out}/lib/qt-6/plugins"
+  ];
+
   dontWrapQtApps = true;
 
   meta = {

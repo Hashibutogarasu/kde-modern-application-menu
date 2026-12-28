@@ -49,7 +49,6 @@ QHash<int, QByteArray> AppListModel::roleNames() const
     return {
         {NameRole, "name"},
         {IconRole, "iconName"},
-        {DesktopIdRole, "desktopId"},
-    };
+        {DesktopIdRole, "desktopId"},    };
 }
 }

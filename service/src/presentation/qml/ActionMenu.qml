@@ -4,92 +4,125 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import org.kde.kitemmodels as KItemModels
-import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.kicker as Kicker
 
 Item {
     id: root
 
     property var actionList: null
+    property var sourceModel: null
     property int currentRow: -1
+    readonly property int actionCount: actionList ? actionList.length : 0
+    readonly property int appCount: apps.count
+    readonly property bool shown: popup.visible
 
     signal triggered()
 
     visible: false
 
-    function open(desktopId, visualParent) {
-        const favoriteRole = apps.KItemModels.KRoleNames.role("favoriteId")
-        const actionRole = apps.KItemModels.KRoleNames.role("actionList")
-        for (let row = 0; row < apps.count; ++row) {
-            const index = apps.index(row, 0)
-            if (apps.data(index, favoriteRole) === "applications:" + desktopId) {
+    function locate(model, desktopId) {
+        const favoriteRole = model.KItemModels.KRoleNames.role("favoriteId")
+        for (let row = 0; row < model.count; ++row) {
+            const favoriteId = String(model.data(model.index(row, 0), favoriteRole))
+            if (favoriteId.substring(favoriteId.indexOf(":") + 1) === desktopId) {
+                return row
+            }
+        }
+        return -1
+    }
+
+    function populate(menu, list) {
+        for (const entry of list) {
+            if (entry.type === "separator") {
+                menu.addItem(separatorComponent.createObject(menu))
+            } else if (entry.subActions) {
+                const subMenu = subMenuComponent.createObject(menu, { title: entry.text ?? "" })
+                populate(subMenu, entry.subActions)
+                menu.addMenu(subMenu)
+            } else {
+                menu.addItem(itemComponent.createObject(menu, { entry: entry }))
+            }
+        }
+    }
+
+    function clear() {
+        for (let index = popup.count - 1; index >= 0; --index) {
+            popup.takeItem(index).destroy()
+        }
+    }
+
+    function open(desktopId, visualParent, x, y) {
+        const candidates = [apps]
+        for (let group = 0; group < apps.count; ++group) {
+            const child = apps.modelForRow(group)
+            if (child) {
+                candidates.push(child)
+            }
+        }
+        for (const model of candidates) {
+            const row = locate(model, desktopId)
+            if (row >= 0) {
+                root.sourceModel = model
                 root.currentRow = row
-                root.actionList = apps.data(index, actionRole)
-                popup.visualParent = visualParent
-                popup.openRelative()
+                root.actionList = model.data(model.index(row, 0), model.KItemModels.KRoleNames.role("actionList"))
+                clear()
+                populate(popup, root.actionList)
+                popup.popup(visualParent, x, y)
                 return
             }
         }
     }
 
-    Kicker.AppsModel {
+    Kicker.RootModel {
         id: apps
+        showAllApps: true
+        showAllAppsCategorized: false
+        showRecentApps: false
+        showRecentDocs: false
+        showRecentFolders: false
+        showPowerSession: false
+        showFavoritesPlaceholder: false
         flat: true
         sorted: false
         showSeparators: false
         autoPopulate: true
     }
 
-    PlasmaExtras.Menu {
+    Menu {
         id: popup
-        visualParent: null
-        placement: PlasmaExtras.Menu.BottomPosedLeftAlignedPopup
-    }
-
-    Instantiator {
-        active: root.actionList !== null
-        model: root.actionList
-        delegate: menuItemComponent
-        onObjectAdded: (index, object) => popup.addMenuItem(object)
-        onObjectRemoved: (index, object) => popup.removeMenuItem(object)
+        popupType: Popup.Item
     }
 
     Component {
-        id: menuComponent
+        id: separatorComponent
 
-        PlasmaExtras.Menu {}
+        MenuSeparator {}
     }
 
     Component {
-        id: menuItemComponent
+        id: subMenuComponent
 
-        PlasmaExtras.MenuItem {
-            id: menuItem
+        Menu {
+            popupType: Popup.Item
+        }
+    }
 
-            required property var modelData
-            readonly property PlasmaExtras.Menu subMenu: modelData.subActions
-                ? menuComponent.createObject(this, { visualParent: action }) as PlasmaExtras.Menu
-                : null
+    Component {
+        id: itemComponent
 
-            text: modelData.text ?? ""
-            enabled: modelData.type !== "title" && (modelData.enabled ?? true)
-            separator: modelData.type === "separator"
-            section: modelData.type === "title"
-            icon: modelData.icon ?? null
-            checkable: modelData.checkable ?? false
-            checked: modelData.checked ?? false
+        MenuItem {
+            required property var entry
 
-            readonly property Instantiator subInstantiator: Instantiator {
-                active: menuItem.subMenu !== null
-                model: menuItem.modelData.subActions
-                delegate: menuItemComponent
-                onObjectAdded: (index, object) => menuItem.subMenu.addMenuItem(object)
-                onObjectRemoved: (index, object) => menuItem.subMenu.removeMenuItem(object)
-            }
+            text: entry.text ?? ""
+            enabled: entry.type !== "title" && (entry.enabled ?? true)
+            icon.name: String(entry.icon ?? "")
+            checkable: entry.checkable ?? false
+            checked: entry.checked ?? false
 
-            onClicked: {
-                if (apps.trigger(root.currentRow, modelData.actionId, modelData.actionArgument)) {
+            onTriggered: {
+                if (root.sourceModel.trigger(root.currentRow, entry.actionId, entry.actionArgument)) {
                     root.triggered()
                 }
             }

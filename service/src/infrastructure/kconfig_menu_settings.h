@@ -19,8 +19,10 @@ public:
     void setSortMode(domain::SortMode mode) override;
     int hoverBrightness() const override;
     void setHoverBrightness(int percent) override;
-    QString backgroundColor() const override;
-    void setBackgroundColor(const QString &color) override;
+    QString primaryColor() const override;
+    void setPrimaryColor(const QString &color) override;
+    QString secondaryColor() const override;
+    void setSecondaryColor(const QString &color) override;
     int animationDuration() const override;
     void setAnimationDuration(int milliseconds) override;
     domain::BackgroundMode backgroundMode() const override;

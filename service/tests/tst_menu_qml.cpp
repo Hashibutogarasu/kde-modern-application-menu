@@ -48,13 +48,21 @@ public:
     {
         m_hover = percent;
     }
-    QString backgroundColor() const override
+    QString primaryColor() const override
     {
-        return m_color;
+        return m_primary;
     }
-    void setBackgroundColor(const QString &color) override
+    void setPrimaryColor(const QString &color) override
     {
-        m_color = color;
+        m_primary = color;
+    }
+    QString secondaryColor() const override
+    {
+        return m_secondary;
+    }
+    void setSecondaryColor(const QString &color) override
+    {
+        m_secondary = color;
     }
     int animationDuration() const override
     {
@@ -76,7 +84,8 @@ public:
 private:
     domain::SortMode m_sortMode = domain::SortMode::Alphabetical;
     int m_hover = 50;
-    QString m_color;
+    QString m_primary;
+    QString m_secondary;
     int m_duration = 220;
     domain::BackgroundMode m_mode = domain::BackgroundMode::Default;
 };
@@ -105,6 +114,36 @@ private Q_SLOTS:
         }
         QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join(QLatin1Char('\n'))));
         QVERIFY(view.rootObject() != nullptr);
+    }
+
+    void rightClickingAnAppLoadsTheKdeActions()
+    {
+        FixedSource source;
+        MemorySettings settings;
+        presentation::MenuController controller(source, settings);
+        controller.setPanelWidth(400);
+
+        QQuickView view;
+        view.rootContext()->setContextProperty(QStringLiteral("menu"), &controller);
+        view.resize(1280, 800);
+        view.setSource(QUrl::fromLocalFile(QStringLiteral(QML_DIR "/MenuView.qml")));
+        QVERIFY(view.status() == QQuickView::Ready);
+        view.setResizeMode(QQuickView::SizeRootObjectToView);
+        view.resize(1280, 800);
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+
+        view.rootObject()->setProperty("open", true);
+        QTest::qWait(600);
+
+        auto *actionMenu = view.rootObject()->findChild<QObject *>(QStringLiteral("actionMenu"));
+        QVERIFY(actionMenu != nullptr);
+        QTRY_VERIFY(actionMenu->property("appCount").toInt() > 0);
+        QCOMPARE(actionMenu->property("actionCount").toInt(), 0);
+
+        QTest::mouseClick(&view, Qt::RightButton, Qt::NoModifier, QPoint(100, 104));
+        QTRY_VERIFY(actionMenu->property("actionCount").toInt() > 0);
+        QTRY_VERIFY(actionMenu->property("shown").toBool());
     }
 };
 

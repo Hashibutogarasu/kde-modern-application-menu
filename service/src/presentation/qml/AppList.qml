@@ -11,6 +11,8 @@ Item {
     readonly property int itemSpacing: 6
     readonly property int topRow: Math.max(0, Math.min(list.count - 1, Math.floor((list.contentY + list.topMargin) / (itemHeight + itemSpacing))))
 
+    readonly property bool jumping: scrollAnimation.running
+
     signal actionTriggered()
 
     function scrollToRow(row) {
@@ -21,6 +23,7 @@ Item {
 
     ActionMenu {
         id: actionMenu
+        objectName: "actionMenu"
         onTriggered: root.actionTriggered()
     }
 
@@ -60,8 +63,8 @@ Item {
             id: scrollAnimation
             target: list
             property: "contentY"
-            duration: 300
-            easing.type: Easing.InOutQuad
+            duration: menu.animationDuration
+            easing.type: Easing.InOutCubic
         }
 
         delegate: ItemDelegate {
@@ -86,7 +89,7 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.RightButton
-                onClicked: actionMenu.open(delegate.desktopId, delegate)
+                onClicked: mouse => actionMenu.open(delegate.desktopId, delegate, mouse.x, mouse.y)
             }
         }
     }

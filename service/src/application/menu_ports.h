@@ -28,8 +28,10 @@ public:
     virtual void setSortMode(domain::SortMode mode) = 0;
     virtual int hoverBrightness() const = 0;
     virtual void setHoverBrightness(int percent) = 0;
-    virtual QString backgroundColor() const = 0;
-    virtual void setBackgroundColor(const QString &color) = 0;
+    virtual QString primaryColor() const = 0;
+    virtual void setPrimaryColor(const QString &color) = 0;
+    virtual QString secondaryColor() const = 0;
+    virtual void setSecondaryColor(const QString &color) = 0;
     virtual int animationDuration() const = 0;
     virtual void setAnimationDuration(int milliseconds) = 0;
     virtual domain::BackgroundMode backgroundMode() const = 0;

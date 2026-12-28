@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
+import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
@@ -13,8 +14,14 @@ PlasmoidItem {
     readonly property string kded: "busctl --user call org.kde.kded6"
     readonly property string statusCommand: "sh -c \"busctl --user call org.kde.kded6 /kded org.kde.kded6 loadedModules | grep -q modernappmenu && printf true || printf false\""
 
-    preferredRepresentation: compactRepresentation
-    Plasmoid.icon: Plasmoid.configuration.icon
+    readonly property string iconName: Plasmoid.configuration.icon || "start-here-kde-symbolic"
+
+    Layout.minimumWidth: Kirigami.Units.iconSizes.small
+    Layout.minimumHeight: Kirigami.Units.iconSizes.small
+    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+
+    Plasmoid.icon: iconName
     toolTipMainText: i18n("Modern Applications Menu")
 
     function run(command) {
@@ -23,8 +30,9 @@ PlasmoidItem {
 
     function openMenu() {
         const module = kded + " /modules/modernappmenu com.karasu256.modernappmenu"
-        const color = Plasmoid.configuration.backgroundColor ? Plasmoid.configuration.backgroundColor.replace("#", "") : "theme"
-        const configure = module + " configure isis " + Plasmoid.configuration.hoverBrightness + " " + Plasmoid.configuration.backgroundMode + " " + Plasmoid.configuration.animationDuration + " " + color
+        const primary = Plasmoid.configuration.primaryColor ? Plasmoid.configuration.primaryColor.replace("#", "") : "theme"
+        const secondary = Plasmoid.configuration.secondaryColor ? Plasmoid.configuration.secondaryColor.replace("#", "") : "theme"
+        const configure = module + " configure isiss " + Plasmoid.configuration.hoverBrightness + " " + Plasmoid.configuration.backgroundMode + " " + Plasmoid.configuration.animationDuration + " " + primary + " " + secondary
         run("sh -c \"" + configure + "; " + module + " activate\"")
     }
 
@@ -50,30 +58,10 @@ PlasmoidItem {
         onTriggered: root.run(root.statusCommand)
     }
 
-    compactRepresentation: Item {
-        implicitWidth: Kirigami.Units.iconSizes.medium
-        implicitHeight: Kirigami.Units.iconSizes.medium
-
-        Kirigami.Icon {
-            anchors.fill: parent
-            visible: !Plasmoid.configuration.icon.startsWith("/")
-            source: Plasmoid.configuration.icon
-            active: mouse.containsMouse
-        }
-
-        Image {
-            anchors.fill: parent
-            visible: Plasmoid.configuration.icon.startsWith("/")
-            fillMode: Image.PreserveAspectFit
-            source: Plasmoid.configuration.icon.startsWith("/") ? "file:" + Plasmoid.configuration.icon.split("/").map(encodeURIComponent).join("/") : ""
-        }
-
-        MouseArea {
-            id: mouse
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: root.openMenu()
-        }
+    CompactRepresentation {
+        anchors.fill: parent
+        icon: root.iconName
+        onClicked: root.openMenu()
     }
 
     Plasmoid.contextualActions: [

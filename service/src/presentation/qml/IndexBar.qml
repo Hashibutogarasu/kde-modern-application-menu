@@ -8,6 +8,7 @@ Item {
     id: bar
 
     property string currentKey
+    property string targetKey
     property int hoveredSlot: -1
 
     readonly property int slotCount: menu.indexKeys.length
@@ -15,8 +16,10 @@ Item {
     readonly property int currentSlot: menu.indexKeys.indexOf(currentKey)
     readonly property real currentPercent: slotCount > 0 && currentSlot >= 0 ? currentSlot / slotCount : 0
     readonly property real hoveredPercent: slotCount > 0 && hoveredSlot >= 0 ? hoveredSlot / slotCount : 0
-    readonly property color backgroundBase: menu.backgroundColor !== "" ? menu.backgroundColor : palette.window
-    readonly property color hoverColor: Qt.lighter(backgroundBase, 1 + menu.hoverBrightness / 100)
+    readonly property color primary: menu.primaryColor !== "" ? menu.primaryColor : palette.window
+    readonly property color secondary: menu.secondaryColor !== "" ? menu.secondaryColor : palette.highlight
+    readonly property color secondaryText: menu.secondaryColor !== "" ? (secondary.hslLightness > 0.5 ? "black" : "white") : palette.highlightedText
+    readonly property color hoverColor: Qt.lighter(primary, 1 + menu.hoverBrightness / 100)
 
     signal jumpRequested(int row)
 
@@ -28,8 +31,10 @@ Item {
         if (slotCount === 0) {
             return
         }
-        const row = menu.jumpRow(menu.indexKeys[slotAt(y)])
+        const key = menu.indexKeys[slotAt(y)]
+        const row = menu.jumpRow(key)
         if (row >= 0) {
+            bar.targetKey = key
             bar.jumpRequested(row)
         }
     }
@@ -67,8 +72,10 @@ Item {
     }
 
     Marker {
+        id: currentMarker
+
         visible: bar.currentSlot >= 0
-        color: palette.highlight
+        color: bar.secondary
         y: bar.currentPercent * bar.height
 
         Behavior on y {
@@ -89,7 +96,9 @@ Item {
                 required property int index
                 required property string modelData
 
-                readonly property bool current: modelData === bar.currentKey
+                readonly property real coverage: currentMarker.visible && bar.slotHeight > 0
+                    ? Math.max(0, 1 - Math.abs(currentMarker.y - index * bar.slotHeight) / bar.slotHeight)
+                    : 0
 
                 width: bar.width
                 height: bar.slotHeight
@@ -97,8 +106,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 text: modelData
                 font.pixelSize: Math.max(8, Math.min(14, height * 0.8))
-                font.bold: current
-                color: current ? palette.highlightedText : palette.windowText
+                font.bold: coverage > 0.5
+                color: Qt.tint(palette.windowText, Qt.rgba(bar.secondaryText.r, bar.secondaryText.g, bar.secondaryText.b, coverage))
             }
         }
     }

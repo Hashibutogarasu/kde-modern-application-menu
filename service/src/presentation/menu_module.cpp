@@ -38,9 +38,9 @@ bool MenuModule::menuVisible() const
     return m_window.isVisible();
 }
 
-void MenuModule::configure(int hoverBrightness, const QString &backgroundMode, int animationDuration, const QString &backgroundColor)
+void MenuModule::configure(int hoverBrightness, const QString &backgroundMode, int animationDuration, const QString &primaryColor, const QString &secondaryColor)
 {
-    m_controller.configureAppearance(hoverBrightness, backgroundMode, animationDuration, backgroundColor);
+    m_controller.configureAppearance(hoverBrightness, backgroundMode, animationDuration, primaryColor, secondaryColor);
 }
 
 int MenuModule::activationCount() const

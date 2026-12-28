@@ -9,7 +9,7 @@
         "Category": "System Information",
         "Description": "A modern application menu",
         "EnabledByDefault": true,
-        "Icon": "start-here-kde",
+        "Icon": "start-here-kde-symbolic",
         "Id": "com.karasu256.modernappmenu",
         "License": "LGPL-2.1+",
         "Name": "Modern Applications Menu",

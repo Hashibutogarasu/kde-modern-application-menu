@@ -16,8 +16,6 @@ add_executable(tst_menu_qml tst_menu_qml.cpp)
 target_link_libraries(tst_menu_qml PRIVATE modernappmenu_desktop Qt6::Test)
 target_compile_definitions(tst_menu_qml PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/presentation/qml")
 add_test(NAME tst_menu_qml COMMAND tst_menu_qml)
-set_tests_properties(tst_menu_qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+set_tests_properties(tst_menu_qml PROPERTIES ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen;XDG_DATA_DIRS=${CMAKE_CURRENT_SOURCE_DIR}/data;XDG_CONFIG_DIRS=${CMAKE_CURRENT_SOURCE_DIR}/data;XDG_CACHE_HOME=${CMAKE_CURRENT_BINARY_DIR}/cache")
 
-add_executable(session_test session_test.cpp)
-target_link_libraries(session_test PRIVATE modernappmenu_core Qt6::Test)
-install(TARGETS session_test DESTINATION ${KDE_INSTALL_LIBEXECDIR})

@@ -3,24 +3,23 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
-import QtQuick.Layouts
 
 import org.kde.iconthemes as KIconThemes
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
-import org.kde.kquickcontrols as KQuickControls
 import org.kde.plasma.plasmoid
 
 KCM.SimpleKCM {
     id: root
 
-    readonly property string defaultIcon: "start-here-kde"
+    readonly property string defaultIcon: "start-here-kde-symbolic"
 
     property string cfg_icon: Plasmoid.configuration.icon
     property alias cfg_hoverBrightness: hoverBrightness.value
     property alias cfg_animationDuration: animationDuration.value
     property string cfg_backgroundMode: Plasmoid.configuration.backgroundMode
-    property string cfg_backgroundColor: Plasmoid.configuration.backgroundColor
+    property string cfg_primaryColor: Plasmoid.configuration.primaryColor
+    property string cfg_secondaryColor: Plasmoid.configuration.secondaryColor
 
     Kirigami.FormLayout {
         QQC2.Button {
@@ -105,36 +104,20 @@ KCM.SimpleKCM {
             value: Plasmoid.configuration.animationDuration
         }
 
-        RowLayout {
-            Kirigami.FormData.label: i18n("Background color:")
+        ColorRow {
+            Kirigami.FormData.label: i18n("Primary color:")
 
-            KQuickControls.ColorButton {
-                showAlphaChannel: true
-                color: root.cfg_backgroundColor !== "" ? root.cfg_backgroundColor : Kirigami.Theme.backgroundColor
-                onAccepted: color => root.cfg_backgroundColor = color.toString()
-            }
+            value: root.cfg_primaryColor
+            themeColor: Kirigami.Theme.backgroundColor
+            onEdited: value => root.cfg_primaryColor = value
+        }
 
-            QQC2.TextField {
-                placeholderText: i18n("Theme color")
-                text: root.cfg_backgroundColor
-                validator: RegularExpressionValidator {
-                    regularExpression: /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{8})?$/
-                }
-                onEditingFinished: {
-                    if (text === "" || text.startsWith("#")) {
-                        root.cfg_backgroundColor = text
-                    } else {
-                        root.cfg_backgroundColor = "#" + text
-                    }
-                }
-            }
+        ColorRow {
+            Kirigami.FormData.label: i18n("Secondary color:")
 
-            QQC2.Button {
-                text: i18n("Reset to Theme Color")
-                icon.name: "edit-clear"
-                enabled: root.cfg_backgroundColor !== ""
-                onClicked: root.cfg_backgroundColor = ""
-            }
+            value: root.cfg_secondaryColor
+            themeColor: Kirigami.Theme.highlightColor
+            onEdited: value => root.cfg_secondaryColor = value
         }
 
         QQC2.ComboBox {

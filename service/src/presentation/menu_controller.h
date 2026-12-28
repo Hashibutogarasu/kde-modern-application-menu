@@ -24,7 +24,8 @@ class MenuController : public QObject
     Q_PROPERTY(int hoverBrightness READ hoverBrightness NOTIFY appearanceChanged)
     Q_PROPERTY(QString backgroundMode READ backgroundMode NOTIFY appearanceChanged)
     Q_PROPERTY(int animationDuration READ animationDuration NOTIFY appearanceChanged)
-    Q_PROPERTY(QString backgroundColor READ backgroundColor NOTIFY appearanceChanged)
+    Q_PROPERTY(QString primaryColor READ primaryColor NOTIFY appearanceChanged)
+    Q_PROPERTY(QString secondaryColor READ secondaryColor NOTIFY appearanceChanged)
     Q_PROPERTY(QString userIconPath READ userIconPath CONSTANT)
     Q_PROPERTY(QString userName READ userName CONSTANT)
     Q_PROPERTY(QString shutdownTooltip READ shutdownTooltip CONSTANT)
@@ -48,9 +49,10 @@ public:
     int hoverBrightness() const;
     QString backgroundMode() const;
     int animationDuration() const;
-    QString backgroundColor() const;
+    QString primaryColor() const;
+    QString secondaryColor() const;
     QRect panelRect() const;
-    void configureAppearance(int hoverBrightness, const QString &backgroundMode, int animationDuration, const QString &backgroundColor);
+    void configureAppearance(int hoverBrightness, const QString &backgroundMode, int animationDuration, const QString &primaryColor, const QString &secondaryColor);
     QString userIconPath() const;
     QString userName() const;
     QString shutdownTooltip() const;

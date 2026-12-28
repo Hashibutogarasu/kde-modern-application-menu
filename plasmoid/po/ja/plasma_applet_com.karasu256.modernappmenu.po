@@ -15,7 +15,6 @@ msgstr "Modern Applications Menu"
 msgid "ModernAppMenu"
 msgstr "ModernAppMenu"
 
-#. i18n: configuration dialog page title
 msgctxt "@title:group for configuration dialog page"
 msgid "General"
 msgstr "一般"
@@ -43,20 +42,20 @@ msgctxt "@item:valuesuffix"
 msgid "%1 ms"
 msgstr "%1 ms"
 
-msgid "Background color:"
-msgstr "背景色:"
+msgid "Primary color:"
+msgstr "プライマリカラー:"
 
-msgid "Theme color"
-msgstr "テーマ色"
+msgid "Secondary color:"
+msgstr "セカンダリカラー:"
 
-msgid "Reset to Theme Color"
-msgstr "テーマ色に戻す"
+msgid "Reset to Default"
+msgstr "既定に戻す"
 
 msgid "Background:"
 msgstr "背景:"
 
 msgid "Default"
-msgstr "標準"
+msgstr "既定"
 
 msgid "Blur"
 msgstr "ぼかし"

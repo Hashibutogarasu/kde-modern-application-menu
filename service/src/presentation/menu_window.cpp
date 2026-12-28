@@ -127,6 +127,7 @@ void MenuWindow::open()
     m_controller.reload();
 
     applyGeometry();
+    QMetaObject::invokeMethod(root, "resetState");
 
     m_activated = false;
     m_open = true;

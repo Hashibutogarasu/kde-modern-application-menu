@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Hashibutogarasu"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "A modern application menu",
+        "EnabledByDefault": true,
+        "Icon": "applications-system",
+        "License": "LGPL-2.1+",
+        "Name": "Modern Applications Menu",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
